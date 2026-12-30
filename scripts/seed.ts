@@ -3,6 +3,7 @@ import { loadLocalEnv } from './load-env';
 import { getDb, getMongoClient } from '../src/lib/db/client';
 import { COLLECTION_NAMES, getCollections } from '../src/lib/db/collections';
 import { ensureIndexes } from '../src/lib/db/indexes';
+import { seedInventory } from './seed-inventory';
 import {
   DEMO_PASSWORD,
   SEED_COMPANIES,
@@ -96,6 +97,10 @@ async function main() {
     await resetCollections();
   }
   await seedFoundation();
+  const invSummary = await seedInventory(await getDb());
+  console.log(
+    `Inventory seed: ${invSummary.products} products, ${invSummary.inventoryRows} new warehouse rows, ${invSummary.movements} new opening movements.`
+  );
   const client = await getMongoClient();
   await client.close();
 }
