@@ -1,60 +1,46 @@
 # Build Status & Rubric Tracker
 
 ## Current Status
-- **Current Stage:** Checkpoint 1 — Awaiting user approval (`APPROVED CHECKPOINT 1`)
+- **Current Stage:** Checkpoint 2 — Awaiting user approval (`APPROVED CHECKPOINT 2`)
 - **Completed Stages:**
   - Checkpoint 0 — Project inspection, stack verification, architecture & database design
-  - Checkpoint 1 — Foundation, NextAuth v5 auth, RBAC, multi-tenancy, indexes, seed, login UI, suite shell (verified via automated tests, API tests, build, and SSR HTML checks)
+  - Checkpoint 1 — Foundation, NextAuth v5 auth, RBAC, multi-tenancy, login UI, suite shell (`APPROVED CHECKPOINT 1`, merged as PR #1 `b8e517b`)
+  - Checkpoint 2 — Inventory app: 500 seeded products (250/company), multi-warehouse available vs reserved stock, atomic adjustments, append-only ledger, reusable DataTable/Pagination/SearchInput/ModalDialog, server-side search/filter/sort/pagination, and replica-set integration tests
 - **Pending Stages:**
-  - Checkpoint 2: Inventory app (250+ products/company, warehouses, ledger, server table)
   - Checkpoint 3: Orders app & transactional stock engine (1,100+ orders/company, concurrency tests)
   - Checkpoint 4: Live operational dashboard
   - Checkpoint 5: Premium D2C brand website (`/brand`)
   - Checkpoint 6: OpenRouter free-tier AI assistant (streaming + deterministic fallback)
   - Checkpoint 7: Quality, security, performance hardening & Playwright E2E
   - Checkpoint 8: Production deployment (Vercel Hobby + Atlas M0), README, AI_WORKFLOW, video script
-- **Latest Checkpoint Approval:** Pending Checkpoint 1 review
+- **Latest Checkpoint Approval:** `APPROVED CHECKPOINT 1`
 
-## Planned Pull Requests (5+ Meaningful PRs)
-1. `feat/foundation-auth-tenancy` — CP0 & CP1 (Foundation, auth, RBAC, multi-tenancy, app shell, CI)
-2. `feat/inventory-module` — CP2 (Inventory CRUD, warehouses, stock ledger, server table, seed)
-3. `feat/orders-inventory-engine` — CP3 (Orders, customers, ACID stock engine, concurrency tests, seed)
-4. `feat/dashboard-brand-site` — CP4 & CP5 (Live dashboard aggregations + Soraia `/brand` D2C page)
-5. `feat/ai-assistant-hardening` — CP6 & CP7 (OpenRouter streaming AI, fallback, E2E, docs, hardening)
+## Pull Requests
+1. `feat/foundation-auth-tenancy` → merged to `main` (`b8e517b`) — CP0 & CP1
+2. `feat/inventory-module` → pushed, awaiting CP2 approval — CP2
+3. `feat/orders-inventory-engine` — CP3 (planned)
+4. `feat/dashboard-brand-site` — CP4 & CP5 (planned)
+5. `feat/ai-assistant-hardening` — CP6 & CP7 (planned)
 
 ## 100-Point Rubric Coverage Matrix
 | Category | Max | Status | Evidence / Remaining Gaps |
 |---|---:|---|---|
-| Backend and data | 25 | Foundation Verified | MongoDB 7 replica-set (`rs0`) connected, 11 collections & 22 indexes verified, cross-tenant DAL isolation tested (`404` on foreign ID), server RBAC verified (`401`/`403`/`200`). Stock rules & concurrency land in CP3. |
-| UI/UX and motion | 20 | Foundation Built | Clean Cadence SaaS shell, SCSS tokens + Tailwind v4 + shadcn/ui + React Icons, accessible login form with show/hide password & quick demo picker, responsive mobile `<dialog>` drawer, app switcher. Soraia `/brand` motion lands in CP5. |
-| Working product | 15 | Foundation Running | Local dev & production build verified; all 6 demo accounts sign in & isolate cleanly. Full order flow lands in CP3; live Vercel deploy in CP8. |
-| Code quality | 15 | Verified (CP1) | Strict TS (`noUncheckedIndexedAccess`), 0 lint errors, 64/64 source files <= 300 lines, Zod v4 validation, Vitest replica-set suite (11/11 passing). |
-| AI workflow | 10 | In Progress | Capturing real prompts, peer-conflict fix (`sass@2` → `sass@1.109.0`), TS React 19 `ref` fix, and workflow notes for `AI_WORKFLOW.md`. |
-| AI assistant | 5 | Pending | OpenRouter free-tier SSE streaming, usage logs, and deterministic fallback scheduled for CP6. |
-| Git and GitHub | 5 | In Progress | Working on `feat/foundation-auth-tenancy` with incremental commits and `.github/workflows/ci.yml`. `gh` CLI not yet installed. |
-| Video and README | 5 | Pending | Full README & 10–15 min timed demo script finalized in CP8. |
+| Backend and data | 25 | CP1–CP2 Verified | MongoDB 7 replica-set (`rs0`), 11 collections & 22 indexes, cross-tenant DAL isolation (`404`), server RBAC (`401`/`403`/`200`), 500 products / 1,000 warehouse rows / 940 opening movements, atomic negative-stock prevention (`409 INSUFFICIENT_STOCK`). Order reservation/concurrency engine lands in CP3. |
+| UI/UX and motion | 20 | CP1–CP2 Built | Cadence SaaS shell, reusable `DataTable`, `SearchInput`, `Pagination`, `ModalDialog`, Inventory catalog, product detail warehouse cards, stock adjustment panel, and ledger view. Soraia `/brand` motion lands in CP5. |
+| Working product | 15 | CP1–CP2 Running | Full auth + inventory flows live on `http://localhost:3000`. Full order flow lands in CP3; Vercel deploy in CP8. |
+| Code quality | 15 | Verified (CP2) | Strict TS, 0 ESLint errors, 92/92 source files <= 300 lines, Zod v4 validation, **17/17 Vitest replica-set tests passing**. |
+| AI workflow | 10 | In Progress | Documented real bugs caught: (1) `sass@2` peer conflict, (2) React 19 `ref` typing on `Input`, (3) Radix `DropdownMenuItem` unmounting nested logout `<form>`, (4) MongoDB replica-set `Promise.all` on one transaction `ClientSession` (`ConflictingOperationInProgress`), (5) React 19 `react-hooks/set-state-in-effect` in `SearchInput`. |
+| AI assistant | 5 | Pending | OpenRouter free-tier SSE streaming & deterministic fallback in CP6. |
+| Git and GitHub | 5 | In Progress | PR #1 merged to `main` via `--no-ff`; PR #2 on `feat/inventory-module` with incremental commits & CI workflow. |
+| Video and README | 5 | Pending | Full README & 10–15 min demo script finalized in CP8. |
 | **Total** | **100** | — | — |
 
-## Architectural Decisions Log
-1. **Modular monolith on Next.js 16.5.3 App Router:** Uses `proxy.ts` convention for optimistic routing while re-verifying auth/membership in MongoDB inside `requireAuthContext()` / `requirePageAuth()`.
-2. **MongoDB native driver `7.10.1` (`node >= 20.19.0`) over `8.0.0`:** Ensures compatibility with Vercel Node 20/22/24/25 runtimes without forcing Node >= 22.24.
-3. **`sass@^1.109.0` over `sass@2.3.0`:** Avoided upstream peerOptional conflict with `next@16.5.3` (`peerOptional sass@"^1.3.0"`).
-4. **Dedicated local MongoDB replica set (`rs0` on `127.0.0.1:27018`):** Leaves existing standalone `mongod` on `27017` untouched while enabling real ACID multi-document transactions locally.
-5. **Dynamic uncached private routes:** Build confirms `/dashboard`, `/inventory`, `/orders`, `/assistant`, `/login`, `/api/*` are `ƒ (Dynamic)` and `/brand` is `○ (Static)`.
-6. **Hard 300-line source file cap:** Enforced via `npm run check:lines` (64/64 files pass).
-
-## Known Issues & Environment Notes
-- Automated Chrome browser visual inspection could not attach (`DevToolsActivePort` ENOENT — Chrome remote debugging is not enabled at `chrome://inspect/#remote-debugging`). Verified SSR HTML output of all routes instead; manual visual check requested at Checkpoint 1.
-- `gh` CLI is not installed in PATH; check remote push/PR creation options before merging PR 1.
-- `vercel` CLI is not installed yet (needed at CP8).
-- `@types/bcryptjs` stub warning during `npm install` (can be removed in next PR cleanup).
-
-## Checkpoint 1 Test Results
-- `npm run check:lines`: PASS (64 files <= 300 lines)
+## Checkpoint 2 Test Results
+- `npm run check:lines`: PASS (92/92 source files <= 300 lines)
 - `npm run lint`: PASS (0 errors, 0 warnings)
 - `npm run typecheck`: PASS (0 errors)
-- `npm run seed`: PASS (2 companies, 4 warehouses, 6 users, 22 indexes)
-- `MONGOMS_SYSTEM_BINARY=/opt/homebrew/bin/mongod npm run test`: PASS (2 test files, 11/11 tests, 5.80s on `MongoMemoryReplSet`)
-- `npm run build`: PASS (Next.js 16.5.3 Turbopack, compiled in 11.9s)
-- Live API checks (`http://localhost:3000`): PASS (health `replicaSet:rs0`, 307/401 unauth, bad login rejected, all 6 logins succeeded, cross-tenant `404`, RBAC `200`/`403`)
-- Live SSR HTML checks: PASS (`/`, `/login`, `/brand`, `/dashboard`, `/inventory`, `/orders`, `/assistant` — zero `__next_error__`, zero cross-tenant leakage)
+- `npm run seed`: PASS (500 products, 1,000 inventory rows, 940 opening movements)
+- `MONGOMS_SYSTEM_BINARY=/opt/homebrew/bin/mongod npm run test`: PASS (3 files, 17/17 tests, 3.29s on `MongoMemoryReplSet`)
+- `npm run build`: PASS (compiled in 1.2s, 10/10 static pages)
+- Live API checks (`http://localhost:3000`): PASS (401 unauth, 250 Meridian products / 13 pages, SKU search `MER-AUD-0001`, filters `low: 35 / out: 15`, pagination boundary `13→10 / 14→0`, cross-tenant `404`, movements `470`, Sales adjust `403`)
+- Live SSR checks: PASS (`/inventory`, `/inventory/prd_mer_0001`, `/inventory/history` all `200`, zero cross-tenant leakage, zero errors)
