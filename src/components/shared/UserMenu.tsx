@@ -1,5 +1,6 @@
 'use client';
 
+import { useTransition } from 'react';
 import { HiOutlineArrowRightOnRectangle, HiOutlineBuildingOffice2 } from 'react-icons/hi2';
 import {
   DropdownMenu,
@@ -22,6 +23,15 @@ function getInitials(name: string): string {
 }
 
 export function UserMenu({ user }: { user: AuthUser }) {
+  const [isPending, startTransition] = useTransition();
+
+  const handleSignOut = (event: Event) => {
+    event.preventDefault();
+    startTransition(async () => {
+      await logoutAction();
+    });
+  };
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -58,16 +68,13 @@ export function UserMenu({ user }: { user: AuthUser }) {
           </div>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
-        <DropdownMenuItem asChild>
-          <form action={logoutAction} className="w-full p-0">
-            <button
-              type="submit"
-              className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-sm text-red-700 hover:bg-red-50 cursor-pointer"
-            >
-              <HiOutlineArrowRightOnRectangle className="h-4 w-4" />
-              <span>Sign out</span>
-            </button>
-          </form>
+        <DropdownMenuItem
+          disabled={isPending}
+          onSelect={handleSignOut}
+          className="text-red-700 focus:bg-red-50 focus:text-red-700"
+        >
+          <HiOutlineArrowRightOnRectangle className="h-4 w-4" />
+          <span>{isPending ? 'Signing out…' : 'Sign out'}</span>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
