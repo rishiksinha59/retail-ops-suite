@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    env:
+      AUTH_SECRET: ci-test-auth-secret-please-do-not-use-in-prod-123456
+      AUTH_TRUST_HOST: "true"
+      MONGODB_URI: mongodb://127.0.0.1:27017/cadence_ci?replicaSet=rs0
+      MONGODB_DB_NAME: cadence_ci
+      NEXT_PUBLIC_APP_URL: http://localhost:3000
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check 300-line file limit
+        run: npm run check:lines
+
+      - name: Run ESLint
+        run: npm run lint
+
+      - name: Run TypeScript typecheck
+        run: npm run typecheck
+
+      - name: Run automated tests
+        run: npm run test
+
+      - name: Build Next.js production bundle
+        run: npm run build
