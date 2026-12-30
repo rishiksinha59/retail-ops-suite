@@ -80,7 +80,8 @@ export default async function StockHistoryPage({
         totalPages={result.totalPages}
         total={result.total}
         pageSize={result.pageSize}
-        buildHref={buildPageHref}
+        prevHref={result.page > 1 ? buildPageHref(result.page - 1) : null}
+        nextHref={result.page < result.totalPages ? buildPageHref(result.page + 1) : null}
       />
     </div>
   );

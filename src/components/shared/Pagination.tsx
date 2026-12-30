@@ -1,5 +1,3 @@
-'use client';
-
 import Link from 'next/link';
 import { HiOutlineChevronLeft, HiOutlineChevronRight } from 'react-icons/hi2';
 import { Button } from '@/components/ui/button';
@@ -10,7 +8,8 @@ interface PaginationProps {
   totalPages: number;
   total: number;
   pageSize: number;
-  buildHref: (targetPage: number) => string;
+  prevHref: string | null;
+  nextHref: string | null;
 }
 
 export function Pagination({
@@ -18,7 +17,8 @@ export function Pagination({
   totalPages,
   total,
   pageSize,
-  buildHref,
+  prevHref,
+  nextHref,
 }: PaginationProps) {
   const start = total === 0 ? 0 : (page - 1) * pageSize + 1;
   const end = Math.min(total, page * pageSize);
@@ -39,9 +39,9 @@ export function Pagination({
         <span className="mr-1 text-xs text-slate-500 tabular-nums">
           Page {page} of {totalPages}
         </span>
-        {page > 1 ? (
+        {prevHref ? (
           <Button asChild variant="outline" size="sm">
-            <Link href={buildHref(page - 1)}>
+            <Link href={prevHref}>
               <HiOutlineChevronLeft className="h-3.5 w-3.5" />
               Previous
             </Link>
@@ -52,9 +52,9 @@ export function Pagination({
             Previous
           </Button>
         )}
-        {page < totalPages ? (
+        {nextHref ? (
           <Button asChild variant="outline" size="sm">
-            <Link href={buildHref(page + 1)}>
+            <Link href={nextHref}>
               Next
               <HiOutlineChevronRight className="h-3.5 w-3.5" />
             </Link>
