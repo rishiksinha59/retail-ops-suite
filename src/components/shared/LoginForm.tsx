@@ -17,17 +17,15 @@ const INITIAL_STATE: LoginActionState = { status: 'idle' };
 
 export function LoginForm({ callbackUrl }: { callbackUrl: string }) {
   const [state, formAction, isPending] = useActionState(loginAction, INITIAL_STATE);
+  const [email, setEmail] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const emailRef = useRef<HTMLInputElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
   const [emailInvalid, setEmailInvalid] = useState(false);
   const [passwordInvalid, setPasswordInvalid] = useState(false);
 
-  const fillDemoAccount = (email: string) => {
-    if (emailRef.current) {
-      emailRef.current.value = email;
-      setEmailInvalid(false);
-    }
+  const fillDemoAccount = (nextEmail: string) => {
+    setEmail(nextEmail);
+    setEmailInvalid(false);
     if (passwordRef.current) {
       passwordRef.current.value = 'Cadence@2026!';
       setPasswordInvalid(false);
@@ -64,7 +62,6 @@ export function LoginForm({ callbackUrl }: { callbackUrl: string }) {
             Format: role@company.demo
           </span>
           <Input
-            ref={emailRef}
             id="login-email"
             name="email"
             type="email"
@@ -72,6 +69,7 @@ export function LoginForm({ callbackUrl }: { callbackUrl: string }) {
             spellCheck={false}
             enterKeyHint="next"
             required
+            value={email}
             aria-invalid={emailInvalid || Boolean(state.fieldErrors?.email)}
             aria-describedby={
               emailInvalid || state.fieldErrors?.email
@@ -80,12 +78,13 @@ export function LoginForm({ callbackUrl }: { callbackUrl: string }) {
             }
             placeholder="admin@meridian.demo"
             className="validated-input"
-            onBlur={(e) => setEmailInvalid(!e.currentTarget.validity.valid)}
-            onInput={(e) => {
+            onChange={(e) => {
+              setEmail(e.target.value);
               if (emailInvalid && e.currentTarget.validity.valid) {
                 setEmailInvalid(false);
               }
             }}
+            onBlur={(e) => setEmailInvalid(!e.currentTarget.validity.valid)}
           />
           <p id="login-email-error" className="field-error-text">
             Error: Enter an email address in the format name@company.com.

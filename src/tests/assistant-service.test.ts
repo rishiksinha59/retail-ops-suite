@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { MongoMemoryReplSet } from 'mongodb-memory-server';
 import { getDb, resetMongoClientForTests } from '@/lib/db/client';
 import { getCollections } from '@/lib/db/collections';
@@ -13,6 +13,7 @@ import {
   isFreeModelIdentifier,
   verifyFreeModelPricing,
 } from '@/services/assistant/model-policy';
+import { streamFromOpenRouter } from '@/services/assistant/openrouter-stream';
 import { listAiUsageLogs, logAiUsage } from '@/services/assistant/usage-logger';
 import type { AuthContext } from '@/types/auth';
 import { SEED_COMPANIES, SEED_WAREHOUSES } from '../../scripts/seed-data';
@@ -121,6 +122,7 @@ describe('AI Assistant policy, intents, grounding & usage logs (replica set)', (
     // Warehouse cannot view Submitted pending orders above 50k
     const whPending = await executeGroundedIntent(whMer, 'Show pending orders above 50,000');
     expect(whPending.table).toBeNull();
+    expect(whPending.restricted).toBe(true);
     expect(whPending.groundedSummary).toContain('restricted');
 
     // Northstar sees zero Meridian orders
@@ -157,5 +159,56 @@ describe('AI Assistant policy, intents, grounding & usage logs (replica set)', (
     expect((await listAiUsageLogs(adminMer)).length).toBe(2);
     expect((await listAiUsageLogs(salesMer)).length).toBe(1);
     expect((await listAiUsageLogs(adminNor)).length).toBe(0);
+  });
+
+  it('throws cleanly on inline SSE error payloads from OpenRouter', async () => {
+    const sseBody = (payload: Record<string, unknown>) =>
+      new ReadableStream<Uint8Array>({
+        start(controller) {
+          controller.enqueue(
+            new TextEncoder().encode(`data: ${JSON.stringify(payload)}\n\n`)
+          );
+          controller.close();
+        },
+      });
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValueOnce(
+        new Response(sseBody({ error: { code: 429, message: 'Upstream throttled' } }), {
+          status: 200,
+          headers: { 'Content-Type': 'text/event-stream' },
+        })
+      ).mockResolvedValueOnce(
+        new Response(sseBody({ error: { code: 500, message: 'Provider exploded' } }), {
+          status: 200,
+          headers: { 'Content-Type': 'text/event-stream' },
+        })
+      )
+    );
+
+    try {
+      await expect(
+        streamFromOpenRouter({
+          apiKey: 'sk-test-only',
+          model: 'openrouter/free',
+          systemPrompt: 'sys',
+          userPrompt: 'hi',
+          onDelta: () => {},
+        })
+      ).rejects.toMatchObject({ name: 'RateLimitError', message: 'Upstream throttled' });
+
+      await expect(
+        streamFromOpenRouter({
+          apiKey: 'sk-test-only',
+          model: 'openrouter/free',
+          systemPrompt: 'sys',
+          userPrompt: 'hi',
+          onDelta: () => {},
+        })
+      ).rejects.toMatchObject({ message: 'Provider exploded' });
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

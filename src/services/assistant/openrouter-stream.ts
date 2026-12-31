@@ -93,40 +93,56 @@ export async function streamFromOpenRouter(
       const dataStr = line.slice(5).trim();
       if (!dataStr || dataStr === '[DONE]') continue;
 
-      try {
-        const parsed = JSON.parse(dataStr) as {
-          model?: string;
-          choices?: Array<{ delta?: { content?: string } }>;
-          usage?: {
-            prompt_tokens?: number;
-            completion_tokens?: number;
-            total_tokens?: number;
-          };
+      let parsed: {
+        model?: string;
+        error?: { message?: string; code?: number };
+        choices?: Array<{ delta?: { content?: string } }>;
+        usage?: {
+          prompt_tokens?: number;
+          completion_tokens?: number;
+          total_tokens?: number;
         };
-        if (parsed.model) resolvedModel = parsed.model;
-        const token = parsed.choices?.[0]?.delta?.content;
-        if (typeof token === 'string' && token.length > 0) {
-          fullText += token;
-          params.onDelta(token);
-        }
-        if (parsed.usage) {
-          usage = {
-            promptTokens:
-              typeof parsed.usage.prompt_tokens === 'number'
-                ? parsed.usage.prompt_tokens
-                : null,
-            completionTokens:
-              typeof parsed.usage.completion_tokens === 'number'
-                ? parsed.usage.completion_tokens
-                : null,
-            totalTokens:
-              typeof parsed.usage.total_tokens === 'number'
-                ? parsed.usage.total_tokens
-                : null,
-          };
-        }
+      };
+      try {
+        parsed = JSON.parse(dataStr) as typeof parsed;
       } catch {
         // Ignore malformed SSE fragment safely.
+        continue;
+      }
+
+      if (parsed.error) {
+        const msg =
+          typeof parsed.error.message === 'string' && parsed.error.message.trim()
+            ? parsed.error.message
+            : 'OpenRouter stream error.';
+        const err = new Error(msg);
+        if (parsed.error.code === 429) {
+          err.name = 'RateLimitError';
+        }
+        throw err;
+      }
+
+      if (parsed.model) resolvedModel = parsed.model;
+      const token = parsed.choices?.[0]?.delta?.content;
+      if (typeof token === 'string' && token.length > 0) {
+        fullText += token;
+        params.onDelta(token);
+      }
+      if (parsed.usage) {
+        usage = {
+          promptTokens:
+            typeof parsed.usage.prompt_tokens === 'number'
+              ? parsed.usage.prompt_tokens
+              : null,
+          completionTokens:
+            typeof parsed.usage.completion_tokens === 'number'
+              ? parsed.usage.completion_tokens
+              : null,
+          totalTokens:
+            typeof parsed.usage.total_tokens === 'number'
+              ? parsed.usage.total_tokens
+              : null,
+        };
       }
     }
   }

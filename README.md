@@ -4,6 +4,11 @@ A multi-tenant B2B retail & supply chain operations suite connecting **Inventory
 
 Built for the **Epigroww Global — Senior Full Stack Developer (Round 2)** assignment.
 
+- **Live Deployment:** https://retail-ops-suite-nine.vercel.app
+- **Public D2C Brand Page:** https://retail-ops-suite-nine.vercel.app/brand
+- **Health Check:** https://retail-ops-suite-nine.vercel.app/api/health (`replicaSet:atlas-yylksw-shard-0`, `supportsTransactions: true`)
+- **Repository:** https://github.com/rishiksinha59/retail-ops-suite
+
 ---
 
 ## Features
@@ -172,6 +177,11 @@ Additional packages and why:
 
 ## Free-Tier Deployment (Vercel Hobby + MongoDB Atlas M0)
 
+Currently deployed on **Vercel Hobby** backed by **MongoDB Atlas M0** (`replicaSet:atlas-yylksw-shard-0`):
+- Production URL: https://retail-ops-suite-nine.vercel.app
+- Health check: https://retail-ops-suite-nine.vercel.app/api/health
+
+To deploy your own instance:
 1. Provision a free **MongoDB Atlas M0** cluster (replica set enabled by default; supports ACID multi-document transactions).
 2. Add environment variables on **Vercel** (`MONGODB_URI`, `MONGODB_DB_NAME`, `AUTH_SECRET`, `AUTH_URL`, `AUTH_TRUST_HOST=true`, `NEXT_PUBLIC_APP_URL`, `OPENROUTER_API_KEY`, `OPENROUTER_MODEL=openrouter/free`).
 3. Run `MONGODB_URI="<atlas-uri>" npm run seed` once against Atlas M0.
@@ -181,7 +191,9 @@ Additional packages and why:
 
 ## Known Gaps & Intentional Scope Decisions
 
+- **GitHub Pull Requests tab:** Development was split across 5 meaningful feature branches merged into `main` with `--no-ff` merge commits (plus `fix/audit-polish`), and all GitHub Actions CI runs are green on `main`, but the GitHub Pull Requests UI tab currently shows `0` PRs because merges were pushed locally without opening PR objects via `gh`.
 - **`/brand` (Soraia) bag & email dispatch:** Intentionally client-side showcase interactions with zero DB dependency so `/brand` stays statically prerendered (`○ /brand`), matching the assignment's landing-page scope.
 - **Playwright E2E:** Verified thoroughly with Vitest replica-set integration/concurrency suites, live `fetch` API suites, and live SSR checks; Chrome remote debugging was unavailable in this environment (`DevToolsActivePort` not enabled).
+- **Customer management:** Supports listing and creating customers (capped at `limit(200)`); edit/delete customer UI was kept out of scope to stay focused on the core Orders ↔ Inventory engine.
 - **Optional bonus tracks:** React Native warehouse app and Shopify/WooCommerce sync were intentionally skipped to prioritize core backend correctness, concurrency safety, motion quality, and AI grounding.
 - **Additional engineering notes:** See [ARCHITECTURE.md](./docs/ARCHITECTURE.md), [CHECKPOINTS.md](./docs/CHECKPOINTS.md), [BUILD_STATUS.md](./docs/BUILD_STATUS.md), [AI_WORKFLOW.md](./AI_WORKFLOW.md), and [VIDEO_SCRIPT.md](./docs/VIDEO_SCRIPT.md).

@@ -81,6 +81,8 @@ export async function listProducts(
         { $lte: ['$totalAvailable', '$reorderLevel'] },
       ],
     };
+  } else if (query.stockStatus === 'attention') {
+    postMatch.$expr = { $lte: ['$totalAvailable', '$reorderLevel'] };
   } else if (query.stockStatus === 'healthy') {
     postMatch.$expr = { $gt: ['$totalAvailable', '$reorderLevel'] };
   }

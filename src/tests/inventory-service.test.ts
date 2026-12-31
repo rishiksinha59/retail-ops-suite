@@ -13,6 +13,7 @@ import {
   getProductDetail,
   listProducts,
 } from '@/services/inventory/inventory-queries';
+import { listOrderableProducts } from '@/services/inventory/orderable-products';
 import { listStockMovements } from '@/services/inventory/movement-queries';
 import type { AuthContext } from '@/types/auth';
 import { SEED_COMPANIES, SEED_WAREHOUSES } from '../../scripts/seed-data';
@@ -242,5 +243,22 @@ describe('Inventory service integration tests (replica set)', () => {
     });
     expect(outOfPage.items).toHaveLength(0);
     expect(outOfPage.total).toBe(1);
+
+    const attentionRes = await listProducts('cmp_meridian', {
+      search: '',
+      category: '',
+      warehouseId: '',
+      stockStatus: 'attention',
+      sortBy: 'sku',
+      sortDir: 'asc',
+      page: 1,
+      pageSize: 10,
+    });
+    expect(attentionRes.total).toBe(1);
+
+    const orderable = await listOrderableProducts('cmp_meridian');
+    expect(orderable).toHaveLength(1);
+    expect(orderable[0]?.sku).toBe('MER-TEST-001');
+    expect(orderable[0]?.stockByWarehouse.wh_mer_bom).toBe(5);
   });
 });
