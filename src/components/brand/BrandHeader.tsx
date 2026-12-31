@@ -3,17 +3,17 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { HiOutlineShoppingBag } from 'react-icons/hi2';
+import { useBrandBag } from './BrandBagProvider';
 
-export function BrandHeader({
-  bagCount,
-  onOpenBag,
-}: {
-  bagCount: number;
-  onOpenBag: () => void;
-}) {
+export function BrandHeader() {
+  const { bagCount, openBag } = useBrandBag();
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
+    // Modern browsers drive the frosted header transition purely in CSS via scroll-timeline.
+    if (CSS.supports('(animation-timeline: scroll()) and (animation-range: 0% 100%)')) {
+      return;
+    }
     const onScroll = () => setScrolled(window.scrollY > 40);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -45,7 +45,7 @@ export function BrandHeader({
           </Link>
           <button
             type="button"
-            onClick={onOpenBag}
+            onClick={openBag}
             aria-label={`Open shopping bag (${bagCount} items)`}
             className="inline-flex items-center gap-2 rounded-full border border-[#dfd6c8] bg-[#fbf9f5] px-3.5 py-2 text-xs font-medium uppercase tracking-[0.1em] text-[#1c1814] transition-colors hover:border-[#1c1814] cursor-pointer"
           >

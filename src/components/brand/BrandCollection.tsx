@@ -10,18 +10,16 @@ import {
   type BrandProduct,
   type GlazeOption,
 } from '@/features/brand/catalog';
+import { useBrandBag } from './BrandBagProvider';
 
-export function BrandCollection({
-  onAddToBag,
-}: {
-  onAddToBag: (product: BrandProduct, glaze: GlazeOption) => void;
-}) {
+export function BrandCollection() {
+  const { addToBag } = useBrandBag();
   const prefersReduced = useReducedMotion();
   const [selectedGlaze, setSelectedGlaze] = useState<GlazeOption>(GLAZE_OPTIONS[0]!);
   const [justAddedId, setJustAddedId] = useState<string | null>(null);
 
   const handleAdd = (product: BrandProduct) => {
-    onAddToBag(product, selectedGlaze);
+    addToBag(product, selectedGlaze);
     setJustAddedId(product.id);
     window.setTimeout(() => {
       setJustAddedId((curr) => (curr === product.id ? null : curr));
@@ -29,7 +27,7 @@ export function BrandCollection({
   };
 
   return (
-    <section id="collection" className="py-20 lg:py-28">
+    <section id="collection" className="scroll-mt-18 py-20 lg:py-28">
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
         <div className="mb-12 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div>

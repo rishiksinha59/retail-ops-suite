@@ -1,22 +1,10 @@
-'use client';
-
-import { useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { PRESS_QUOTES } from '@/features/brand/catalog';
+import { BrandNewsletterForm } from './BrandNewsletterForm';
 
 export function BrandFooter() {
-  const [email, setEmail] = useState('');
-  const [subscribed, setSubscribed] = useState(false);
-
-  const handleSubscribe = (e: FormEvent) => {
-    e.preventDefault();
-    if (!email.trim()) return;
-    setSubscribed(true);
-    setEmail('');
-  };
-
   return (
-    <div id="journal">
+    <div id="journal" className="scroll-mt-18">
       <section className="border-t border-[#dfd6c8] bg-[#fbf9f5] py-16 lg:py-24">
         <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
           <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
@@ -45,32 +33,7 @@ export function BrandFooter() {
               <p className="max-w-md text-sm leading-relaxed text-[#c9bfb0]">
                 Receive studio dispatches when new wood-ash batches leave the Alibaug kiln.
               </p>
-              {subscribed ? (
-                <p role="status" className="text-sm font-medium text-[#e0b699]">
-                  Thank you — you&apos;re on the Batch 15 studio dispatch list.
-                </p>
-              ) : (
-                <form onSubmit={handleSubscribe} className="flex max-w-md flex-col gap-3 sm:flex-row">
-                  <label htmlFor="soraia-newsletter" className="visually-hidden">
-                    Email address
-                  </label>
-                  <input
-                    id="soraia-newsletter"
-                    type="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="you@domain.com"
-                    className="h-11 flex-1 rounded-full border border-white/20 bg-white/5 px-4 text-sm text-white placeholder:text-white/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c98462]"
-                  />
-                  <button
-                    type="submit"
-                    className="h-11 rounded-full bg-[#f6f2eb] px-6 text-xs font-medium uppercase tracking-[0.14em] text-[#1c1814] transition-colors hover:bg-[#c98462] hover:text-white cursor-pointer"
-                  >
-                    Join list
-                  </button>
-                </form>
-              )}
+              <BrandNewsletterForm />
             </div>
 
             <div className="grid grid-cols-2 gap-8 lg:col-span-6 lg:justify-items-end text-sm">

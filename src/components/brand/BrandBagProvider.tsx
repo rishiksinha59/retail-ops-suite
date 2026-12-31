@@ -1,21 +1,32 @@
 'use client';
 
-import { useState } from 'react';
+import { createContext, useContext, useState, type ReactNode } from 'react';
 import type { BrandProduct, GlazeOption } from '@/features/brand/catalog';
-import { BrandHeader } from './BrandHeader';
-import { BrandHero } from './BrandHero';
-import { BrandCraftStory } from './BrandCraftStory';
-import { BrandCollection } from './BrandCollection';
-import { BrandFooter } from './BrandFooter';
 import { BrandBagDrawer, type BagLine } from './BrandBagDrawer';
 
-export function BrandShowcase() {
+interface BrandBagContextValue {
+  bagCount: number;
+  openBag: () => void;
+  addToBag: (product: BrandProduct, glaze: GlazeOption) => void;
+}
+
+const BrandBagContext = createContext<BrandBagContextValue | null>(null);
+
+export function useBrandBag(): BrandBagContextValue {
+  const ctx = useContext(BrandBagContext);
+  if (!ctx) {
+    throw new Error('useBrandBag must be used inside BrandBagProvider.');
+  }
+  return ctx;
+}
+
+export function BrandBagProvider({ children }: { children: ReactNode }) {
   const [bagOpen, setBagOpen] = useState(false);
   const [bag, setBag] = useState<BagLine[]>([]);
 
-  const totalCount = bag.reduce((s, item) => s + item.quantity, 0);
+  const bagCount = bag.reduce((sum, item) => sum + item.quantity, 0);
 
-  const handleAdd = (product: BrandProduct, glaze: GlazeOption) => {
+  const addToBag = (product: BrandProduct, glaze: GlazeOption) => {
     const key = `${product.id}_${glaze.id}`;
     setBag((prev) => {
       const existing = prev.find((item) => item.key === key);
@@ -39,14 +50,10 @@ export function BrandShowcase() {
   };
 
   return (
-    <>
-      <BrandHeader bagCount={totalCount} onOpenBag={() => setBagOpen(true)} />
-      <main>
-        <BrandHero />
-        <BrandCollection onAddToBag={handleAdd} />
-        <BrandCraftStory />
-      </main>
-      <BrandFooter />
+    <BrandBagContext.Provider
+      value={{ bagCount, openBag: () => setBagOpen(true), addToBag }}
+    >
+      {children}
       <BrandBagDrawer
         open={bagOpen}
         items={bag}
@@ -54,6 +61,6 @@ export function BrandShowcase() {
         onUpdateQty={handleUpdateQty}
         onClear={() => setBag([])}
       />
-    </>
+    </BrandBagContext.Provider>
   );
 }
