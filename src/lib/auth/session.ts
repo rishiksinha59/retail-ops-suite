@@ -1,4 +1,5 @@
 import 'server-only';
+import { cache } from 'react';
 import { redirect } from 'next/navigation';
 import { getDb } from '@/lib/db/client';
 import { getCollections } from '@/lib/db/collections';
@@ -8,7 +9,7 @@ import type { AuthContext } from '@/types/auth';
 import type { Permission } from '@/types/domain';
 import { auth } from './auth';
 
-export async function getAuthContext(): Promise<AuthContext | null> {
+export const getAuthContext = cache(async (): Promise<AuthContext | null> => {
   const session = await auth();
   const sessionUserId = session?.user?.id;
   const sessionTenantId = session?.user?.tenantId;
@@ -21,6 +22,7 @@ export async function getAuthContext(): Promise<AuthContext | null> {
   const cols = getCollections(db);
 
   // Re-verify active membership, role, and tenant directly from MongoDB so stale JWTs cannot escalate access.
+  // Wrapped in React.cache() so SuiteLayout + page Server Components share one DB lookup per HTTP request.
   const user = await cols.users.findOne(
     { _id: sessionUserId, tenantId: sessionTenantId, isActive: true },
     {
@@ -58,7 +60,7 @@ export async function getAuthContext(): Promise<AuthContext | null> {
       currency: company.currency,
     },
   };
-}
+});
 
 export async function requireAuthContext(
   permission?: Permission

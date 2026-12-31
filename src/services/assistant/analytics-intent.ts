@@ -117,14 +117,14 @@ export async function executeGroundedIntent(
         restricted: true,
       };
     }
-    const orders = await cols.orders
-      .find(
-        {
-          tenantId: ctx.tenantId,
-          status: 'SUBMITTED',
-          totalAmount: { $gt: threshold },
-        },
-        {
+    const pendingFilter = {
+      tenantId: ctx.tenantId,
+      status: 'SUBMITTED' as const,
+      totalAmount: { $gt: threshold },
+    };
+    const [orders, totalCount] = await Promise.all([
+      cols.orders
+        .find(pendingFilter, {
           projection: {
             _id: 1,
             orderNumber: 1,
@@ -133,16 +133,12 @@ export async function executeGroundedIntent(
             status: 1,
             createdAt: 1,
           },
-        }
-      )
-      .sort({ totalAmount: -1 })
-      .limit(10)
-      .toArray();
-    const totalCount = await cols.orders.countDocuments({
-      tenantId: ctx.tenantId,
-      status: 'SUBMITTED',
-      totalAmount: { $gt: threshold },
-    });
+        })
+        .sort({ totalAmount: -1 })
+        .limit(10)
+        .toArray(),
+      cols.orders.countDocuments(pendingFilter),
+    ]);
 
     const table: GroundedTable | null =
       orders.length > 0

@@ -8,23 +8,32 @@ import type {
   WarehouseSummaryMetric,
 } from '@/types/analytics';
 
-export async function getLowStockProducts(
+export interface LowStockSnapshot {
+  lowStockCount: number;
+  outOfStockCount: number;
+  watchlist: LowStockMetric[];
+}
+
+export async function getLowStockSnapshot(
   tenantId: string,
   limit = 10
-): Promise<LowStockMetric[]> {
+): Promise<LowStockSnapshot> {
   const scopedTenantId = assertTenantId(tenantId);
   const cols = getCollections(await getDb());
 
-  const rows = await cols.products
+  const [facet] = await cols.products
     .aggregate<{
-      _id: string;
-      sku: string;
-      name: string;
-      category: string;
-      reorderLevel: number;
-      onHand: number;
-      reserved: number;
-      available: number;
+      counts: Array<{ lowStockCount: number; outOfStockCount: number }>;
+      watchlist: Array<{
+        _id: string;
+        sku: string;
+        name: string;
+        category: string;
+        reorderLevel: number;
+        onHand: number;
+        reserved: number;
+        available: number;
+      }>;
     }>([
       { $match: { tenantId: scopedTenantId, isActive: true } },
       {
@@ -45,24 +54,78 @@ export async function getLowStockProducts(
         },
       },
       { $addFields: { available: { $subtract: ['$onHand', '$reserved'] } } },
-      { $match: { $expr: { $lte: ['$available', '$reorderLevel'] } } },
-      { $addFields: { deficit: { $subtract: ['$reorderLevel', '$available'] } } },
-      { $sort: { available: 1, deficit: -1, sku: 1 } },
-      { $limit: limit },
+      {
+        $facet: {
+          counts: [
+            {
+              $group: {
+                _id: null,
+                outOfStockCount: { $sum: { $cond: [{ $lte: ['$available', 0] }, 1, 0] } },
+                lowStockCount: {
+                  $sum: {
+                    $cond: [
+                      {
+                        $and: [
+                          { $gt: ['$available', 0] },
+                          { $lte: ['$available', '$reorderLevel'] },
+                        ],
+                      },
+                      1,
+                      0,
+                    ],
+                  },
+                },
+              },
+            },
+          ],
+          watchlist: [
+            { $match: { $expr: { $lte: ['$available', '$reorderLevel'] } } },
+            { $addFields: { deficit: { $subtract: ['$reorderLevel', '$available'] } } },
+            { $sort: { available: 1, deficit: -1, sku: 1 } },
+            { $limit: limit },
+            {
+              $project: {
+                _id: 1,
+                sku: 1,
+                name: 1,
+                category: 1,
+                reorderLevel: 1,
+                onHand: 1,
+                reserved: 1,
+                available: 1,
+              },
+            },
+          ],
+        },
+      },
     ])
     .toArray();
 
-  return rows.map((r) => ({
-    productId: r._id,
-    sku: r.sku,
-    name: r.name,
-    category: r.category,
-    available: r.available,
-    reserved: r.reserved,
-    onHand: r.onHand,
-    reorderLevel: r.reorderLevel,
-    deficit: r.reorderLevel - r.available,
-  }));
+  const counts = facet?.counts[0];
+  const rows = facet?.watchlist ?? [];
+  return {
+    lowStockCount: counts?.lowStockCount ?? 0,
+    outOfStockCount: counts?.outOfStockCount ?? 0,
+    watchlist: rows.map((r) => ({
+      productId: r._id,
+      sku: r.sku,
+      name: r.name,
+      category: r.category,
+      available: r.available,
+      reserved: r.reserved,
+      onHand: r.onHand,
+      reorderLevel: r.reorderLevel,
+      deficit: r.reorderLevel - r.available,
+    })),
+  };
+}
+
+export async function getLowStockProducts(
+  tenantId: string,
+  limit = 10
+): Promise<LowStockMetric[]> {
+  const snapshot = await getLowStockSnapshot(tenantId, limit);
+  return snapshot.watchlist;
 }
 
 export async function getTopSellingProducts(

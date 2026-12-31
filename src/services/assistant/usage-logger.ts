@@ -50,7 +50,21 @@ export async function listAiUsageLogs(
       : { tenantId: ctx.tenantId, userId: ctx.user.id };
 
   const docs = await cols.aiUsageLogs
-    .find(filter)
+    .find(filter, {
+      projection: {
+        _id: 1,
+        requestId: 1,
+        mode: 1,
+        selectedModel: 1,
+        intent: 1,
+        promptTokens: 1,
+        completionTokens: 1,
+        totalTokens: 1,
+        status: 1,
+        durationMs: 1,
+        createdAt: 1,
+      },
+    })
     .sort({ createdAt: -1 })
     .limit(limit)
     .toArray();

@@ -6,13 +6,14 @@ import { WAREHOUSE_VISIBLE_STATUSES } from '@/services/orders/order-rules';
 import type { DashboardMetrics, StatusMetric, TrendPoint } from '@/types/analytics';
 import type { OrderStatus, Role } from '@/types/domain';
 import {
-  getLowStockProducts,
+  getLowStockSnapshot,
   getTopSellingProducts,
   getWarehouseStockSummary,
 } from './analytics-queries';
 
 export {
   getLowStockProducts,
+  getLowStockSnapshot,
   getTopSellingProducts,
   getWarehouseStockSummary,
 } from './analytics-queries';
@@ -33,10 +34,9 @@ export async function getDashboardMetrics(
   const [
     statusAgg,
     pendingAbove50kCount,
-    stockCountsAgg,
+    lowStockSnapshot,
     trendAgg,
     topProducts,
-    lowStockWatchlist,
     warehouseSummary,
     recentOrdersRaw,
   ] = await Promise.all([
@@ -57,42 +57,7 @@ export async function getDashboardMetrics(
       status: 'SUBMITTED',
       totalAmount: { $gt: 50_000 },
     }),
-    cols.products
-      .aggregate<{ lowStockCount: number; outOfStockCount: number }>([
-        { $match: { tenantId: scopedTenantId, isActive: true } },
-        {
-          $lookup: {
-            from: 'inventory',
-            let: { pid: '$_id' },
-            pipeline: [
-              { $match: { tenantId: scopedTenantId, $expr: { $eq: ['$productId', '$$pid'] } } },
-              { $project: { _id: 0, onHand: 1, reserved: 1 } },
-            ],
-            as: 'inv',
-          },
-        },
-        {
-          $addFields: {
-            available: { $subtract: [{ $sum: '$inv.onHand' }, { $sum: '$inv.reserved' }] },
-          },
-        },
-        {
-          $group: {
-            _id: null,
-            outOfStockCount: { $sum: { $cond: [{ $lte: ['$available', 0] }, 1, 0] } },
-            lowStockCount: {
-              $sum: {
-                $cond: [
-                  { $and: [{ $gt: ['$available', 0] }, { $lte: ['$available', '$reorderLevel'] }] },
-                  1,
-                  0,
-                ],
-              },
-            },
-          },
-        },
-      ])
-      .toArray(),
+    getLowStockSnapshot(scopedTenantId, 6),
     cols.orders
       .aggregate<{ _id: string; orderValue: number; orderCount: number }>([
         {
@@ -113,7 +78,6 @@ export async function getDashboardMetrics(
       ])
       .toArray(),
     getTopSellingProducts(scopedTenantId, 6),
-    getLowStockProducts(scopedTenantId, 6),
     getWarehouseStockSummary(scopedTenantId),
     cols.orders
       .find(recentFilter, {
@@ -157,14 +121,14 @@ export async function getDashboardMetrics(
       pendingOrdersCount,
       pendingOrdersValue: Math.round(pendingOrdersValue),
       pendingAbove50kCount,
-      lowStockCount: stockCountsAgg[0]?.lowStockCount ?? 0,
-      outOfStockCount: stockCountsAgg[0]?.outOfStockCount ?? 0,
+      lowStockCount: lowStockSnapshot.lowStockCount,
+      outOfStockCount: lowStockSnapshot.outOfStockCount,
       totalAvailableUnits: warehouseSummary.reduce((s, w) => s + w.available, 0),
       totalReservedUnits: warehouseSummary.reduce((s, w) => s + w.reserved, 0),
     },
     ordersByStatus,
     topProducts,
-    lowStockWatchlist,
+    lowStockWatchlist: lowStockSnapshot.watchlist,
     warehouseSummary,
     trend30d,
     recentOrders: recentOrdersRaw.map((o) => ({

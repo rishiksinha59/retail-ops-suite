@@ -88,20 +88,51 @@
   }
 }
 
-.soraia-craft-progress {
+.soraia-craft-progress-dark {
   position: relative;
   height: 2px;
   width: 100%;
-  background: var(--soraia-border);
+  background: rgba(255, 255, 255, 0.1);
   overflow: hidden;
 }
 
 .soraia-craft-progress-fill {
   position: absolute;
   inset: 0;
-  background: var(--soraia-clay);
+  background: linear-gradient(90deg, #c98462 0%, #f0b08a 100%);
   transform-origin: left center;
   transform: scaleX(0);
+}
+
+.soraia-craft-step {
+  color: rgba(246, 242, 235, 0.42);
+  transition: color 260ms ease;
+
+  &[data-active='true'] {
+    color: #f6f2eb;
+  }
+}
+
+.soraia-craft-photo-layer {
+  position: absolute;
+  inset: 0;
+  will-change: clip-path;
+}
+
+.soraia-craft-copy-layer {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  will-change: transform, opacity;
+}
+
+.soraia-craft-metric {
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform, opacity;
 }
 
 .soraia-btn-primary {
@@ -163,5 +194,23 @@
   }
   .soraia-craft-progress-fill {
     transform: scaleX(1);
+  }
+  /* Always display all 3 editorial chapters cleanly when reduced motion is preferred */
+  .soraia-craft-hud,
+  .soraia-craft-progress-dark,
+  .soraia-craft-media-deck,
+  .soraia-craft-desktop-copy {
+    display: none !important;
+  }
+  .soraia-craft-fallback-grid {
+    display: grid !important;
+    grid-column: 1 / -1;
+    gap: 1.5rem;
+    @media (min-width: 1024px) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      & > article {
+        margin-top: 0 !important;
+      }
+    }
   }
 }
