@@ -1,89 +1,10 @@
-'use client';
-
-import { useEffect, useRef } from 'react';
 import Image from 'next/image';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { CRAFT_CHAPTERS } from '@/features/brand/catalog';
-
-gsap.registerPlugin(ScrollTrigger);
+import { CraftStoryMotion } from './CraftStoryMotion';
 
 export function BrandCraftStory() {
-  const sectionRef = useRef<HTMLElement>(null);
-  const progressRef = useRef<HTMLDivElement>(null);
-  const imageRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const section = sectionRef.current;
-    if (!section) return;
-
-    const mm = gsap.matchMedia();
-
-    mm.add('(prefers-reduced-motion: no-preference)', () => {
-      const ctx = gsap.context(() => {
-        if (progressRef.current) {
-          gsap.to(progressRef.current, {
-            scaleX: 1,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: section,
-              start: 'top 65%',
-              end: 'bottom 65%',
-              scrub: 0.4,
-            },
-          });
-        }
-
-        if (imageRef.current) {
-          gsap.fromTo(
-            imageRef.current,
-            { scale: 1.08, yPercent: -4 },
-            {
-              scale: 1,
-              yPercent: 4,
-              ease: 'none',
-              scrollTrigger: {
-                trigger: section,
-                start: 'top bottom',
-                end: 'bottom top',
-                scrub: 0.6,
-              },
-            }
-          );
-        }
-
-        gsap.utils.toArray<HTMLElement>('.soraia-chapter').forEach((card) => {
-          gsap.fromTo(
-            card,
-            { opacity: 0.25, y: 28 },
-            {
-              opacity: 1,
-              y: 0,
-              duration: 0.7,
-              ease: 'power2.out',
-              scrollTrigger: {
-                trigger: card,
-                start: 'top 80%',
-                end: 'top 45%',
-                scrub: 0.35,
-              },
-            }
-          );
-        });
-      }, section);
-
-      return () => ctx.revert();
-    });
-
-    return () => mm.revert();
-  }, []);
-
   return (
-    <section
-      id="craft"
-      ref={sectionRef}
-      className="border-y border-[#dfd6c8] bg-[#ebe4d8]/55 py-20 lg:py-28"
-    >
+    <CraftStoryMotion>
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
         <div className="mb-12 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div>
@@ -100,14 +21,14 @@ export function BrandCraftStory() {
         </div>
 
         <div className="soraia-craft-progress mb-12" aria-hidden="true">
-          <div ref={progressRef} className="soraia-craft-progress-fill" />
+          <div data-craft-progress="" className="soraia-craft-progress-fill" />
         </div>
 
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-14">
           <div className="lg:col-span-5">
             <div className="lg:sticky lg:top-28">
               <div className="relative aspect-[4/5] w-full overflow-hidden rounded-2xl border border-[#d6cbb9] bg-[#1c1814]">
-                <div ref={imageRef} className="relative h-full w-full">
+                <div data-craft-image="" className="relative h-full w-full">
                   <Image
                     src="/brand/craft-kiln.jpg"
                     alt="Ceramic artisan hands shaping a stoneware vessel on a wheel"
@@ -151,6 +72,6 @@ export function BrandCraftStory() {
           </div>
         </div>
       </div>
-    </section>
+    </CraftStoryMotion>
   );
 }
