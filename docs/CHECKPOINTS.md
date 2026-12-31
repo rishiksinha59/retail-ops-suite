@@ -104,7 +104,7 @@ Every checkpoint records what was planned, what was actually built, every bug ca
 ---
 
 ## Checkpoint 4 — Live Operational Dashboard
-- **Status:** Completed, awaiting user approval (`APPROVED CHECKPOINT 4`)
+- **Status:** Approved (`APPROVED CHECKPOINT 4`)
 - **Branch:** `feat/dashboard-brand-site`
 - **Built:**
   - `src/types/analytics.ts`, `src/services/analytics/analytics-queries.ts`, `src/services/analytics/analytics-service.ts` (`server-only` live MongoDB aggregations reusable by CP6 AI Assistant).
@@ -119,8 +119,23 @@ Every checkpoint records what was planned, what was actually built, every bug ca
 
 ---
 
+## Checkpoint 5 — Premium Public D2C Brand Website (`/brand` — Soraia)
+- **Status:** Completed, awaiting user approval (`APPROVED CHECKPOINT 5`)
+- **Branch:** `feat/dashboard-brand-site`
+- **Built:**
+  - Dedicated visual identity (`src/styles/brand.scss`, `Cormorant Garamond` display serif + `Plus Jakarta Sans` sans, warm limestone/espresso/clay palette) isolated from internal admin dashboard.
+  - 4 bespoke photorealistic editorial images stored in `public/brand/` (`hero-tableware.jpg`, `product-vessel.jpg`, `product-dinnerware.jpg`, `craft-kiln.jpg`) rendered via optimized `next/image`.
+  - **GSAP + ScrollTrigger** scroll-driven narrative (`BrandCraftStory.tsx`): scrubbed progress rail, parallax scale on sticky studio photograph, and sequential chapter reveals wrapped in `gsap.matchMedia()` for `(prefers-reduced-motion: no-preference)`.
+  - **Framer Motion** hero entrance choreography, infinite marquee, staggered product grid reveals, tactile **glaze swatch switcher** (Chalk Matte / Warm Oat / Iron Clay), interactive **slide-over shopping bag drawer** (`<dialog>`) with quantity/subtotal state, press quotes, and studio dispatch email signup.
+- **Verification:**
+  - `npm run check:lines`: **135/135 pass** (<= 300 lines)
+  - `npm run lint` & `npm run typecheck`: **0 errors**
+  - Visually inspected all 4 bespoke generated images via `read_file`.
+  - Live SSR `GET /brand`: `200`, all 4 images served `200 (image/jpeg)`, zero errors.
+
+---
+
 ## Upcoming Checkpoints (Planned — Refer to `docs/ARCHITECTURE.md`)
-- **Checkpoint 5 (`feat/dashboard-brand-site`):** Static public **Soraia** D2C brand page (`/brand`) with editorial typography, GSAP ScrollTrigger + Framer Motion, reduced-motion support, mobile polish.
 - **Checkpoint 6 (`feat/ai-assistant-hardening`):** OpenRouter free-model-only streaming AI assistant (`openrouter/free` / verified `:free`), allowlisted MongoDB analytics tools, tenant/role limits, token usage logging, deterministic DB-backed fallback on 429/outage.
 - **Checkpoint 7 (`feat/ai-assistant-hardening`):** Full QA/security/perf review, Playwright E2E suite, bundle/index audit, `README.md`, `AI_WORKFLOW.md`, timed video script.
 - **Checkpoint 8:** Free-tier production deployment (Vercel Hobby + MongoDB Atlas M0 + OpenRouter free) & final rubric audit.

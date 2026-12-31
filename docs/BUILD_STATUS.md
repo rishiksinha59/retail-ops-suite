@@ -1,19 +1,19 @@
 # Build Status & Rubric Tracker
 
 ## Current Status
-- **Current Stage:** Checkpoint 4 — Awaiting user approval (`APPROVED CHECKPOINT 4`)
+- **Current Stage:** Checkpoint 5 — Awaiting user approval (`APPROVED CHECKPOINT 5`)
 - **Completed Stages:**
   - Checkpoint 0 — Project inspection & architecture plan
   - Checkpoint 1 — Foundation, NextAuth v5, RBAC, multi-tenancy (`APPROVED CHECKPOINT 1`, merged `b8e517b`)
   - Checkpoint 2 — Inventory app, 500 products, ledger, reusable table (`APPROVED CHECKPOINT 2`, merged `dd790b0`)
   - Checkpoint 3 — Orders app, customers, ACID stock engine, concurrency tests (screenshot verified & merged `177e627`)
-  - Checkpoint 4 — Live MongoDB-aggregated operational dashboard with Recharts & analytics tests
+  - Checkpoint 4 — Live operational dashboard with Recharts (`APPROVED CHECKPOINT 4`)
+  - Checkpoint 5 — Static public **Soraia** D2C brand page (`/brand`) with 4 bespoke editorial photographs, GSAP ScrollTrigger, Framer Motion, reduced-motion support, glaze swatches, and interactive bag drawer
 - **Pending Stages:**
-  - Checkpoint 5: Premium D2C brand website (`/brand`)
   - Checkpoint 6: OpenRouter free-tier AI assistant (streaming + deterministic fallback)
   - Checkpoint 7: Quality, security, performance hardening & Playwright E2E
   - Checkpoint 8: Production deployment (Vercel Hobby + Atlas M0), README, AI_WORKFLOW, video script
-- **Latest Checkpoint Approval:** Checkpoint 3 approved with live screenshot verification
+- **Latest Checkpoint Approval:** `APPROVED CHECKPOINT 4`
 
 ## Pull Requests
 1. `feat/foundation-auth-tenancy` → merged to `main` (`b8e517b`) — CP0 & CP1
