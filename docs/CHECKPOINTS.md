@@ -75,7 +75,7 @@ Every checkpoint records what was planned, what was actually built, every bug ca
 ---
 
 ## Checkpoint 3 — Orders Application & Transactional Inventory Engine
-- **Status:** Completed, awaiting user approval (`APPROVED CHECKPOINT 3`)
+- **Status:** Approved by user with screenshot verification (`BLR-01` Opening `165/0` → Reserved `165/2` → Dispatched `163/0` exact match!) · Merged to `main` (`177e627`)
 - **Branch:** `feat/orders-inventory-engine`
 - **Built:**
   - Types & validation: `src/types/orders.ts`, `src/lib/validation/orders.ts`.
@@ -103,8 +103,23 @@ Every checkpoint records what was planned, what was actually built, every bug ca
 
 ---
 
+## Checkpoint 4 — Live Operational Dashboard
+- **Status:** Completed, awaiting user approval (`APPROVED CHECKPOINT 4`)
+- **Branch:** `feat/dashboard-brand-site`
+- **Built:**
+  - `src/types/analytics.ts`, `src/services/analytics/analytics-queries.ts`, `src/services/analytics/analytics-service.ts` (`server-only` live MongoDB aggregations reusable by CP6 AI Assistant).
+  - `src/components/dashboard/OrderTrendChart.tsx` (Recharts 30-day AreaChart), `src/components/dashboard/StatusBreakdownChart.tsx` (Recharts status BarChart).
+  - Upgraded `/dashboard` (`force-dynamic`) with live KPIs (total order value, delivered value, pending approvals + >₹50k count, low/out-of-stock SKUs, available/reserved units), 30-day trend, status chart, warehouse capacity bars, low-stock watchlist, top selling products, and role-scoped recent orders.
+  - `src/tests/analytics-service.test.ts` verifying tenant isolation, Warehouse visibility filtering, and immediate post-mutation freshness.
+- **Verification:**
+  - `npm run check:lines`: **125/125 pass** (split `analytics-queries.ts` from `analytics-service.ts` when initial draft hit 342 lines)
+  - `npm run lint` & `npm run typecheck`: **0 errors**
+  - `MONGOMS_SYSTEM_BINARY=/opt/homebrew/bin/mongod npm run test`: **7/7 files, 26/26 tests pass**
+  - Live SSR `/dashboard` (Meridian Admin, Meridian Warehouse, Northstar Admin): all `200 ok=true`, zero cross-tenant leakage.
+
+---
+
 ## Upcoming Checkpoints (Planned — Refer to `docs/ARCHITECTURE.md`)
-- **Checkpoint 4 (`feat/dashboard-brand-site`):** Live MongoDB-aggregated Dashboard KPIs, charts (`recharts`), low-stock alerts, top products, warehouse summaries, trends.
 - **Checkpoint 5 (`feat/dashboard-brand-site`):** Static public **Soraia** D2C brand page (`/brand`) with editorial typography, GSAP ScrollTrigger + Framer Motion, reduced-motion support, mobile polish.
 - **Checkpoint 6 (`feat/ai-assistant-hardening`):** OpenRouter free-model-only streaming AI assistant (`openrouter/free` / verified `:free`), allowlisted MongoDB analytics tools, tenant/role limits, token usage logging, deterministic DB-backed fallback on 429/outage.
 - **Checkpoint 7 (`feat/ai-assistant-hardening`):** Full QA/security/perf review, Playwright E2E suite, bundle/index audit, `README.md`, `AI_WORKFLOW.md`, timed video script.
