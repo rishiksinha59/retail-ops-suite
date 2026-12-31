@@ -48,7 +48,7 @@ Every checkpoint records what was planned, what was actually built, every bug ca
 ---
 
 ## Checkpoint 2 — Inventory Application
-- **Status:** Bug-fixed, awaiting re-review (`APPROVED CHECKPOINT 2`)
+- **Status:** Approved (`APPROVED CHECKPOINT 2`) · Merged to `main` (`dd790b0`)
 - **Branch:** `feat/inventory-module`
 - **Commits:**
   - `320355b` — `feat(inventory): add transactional stock services, 500-product seed, and replica-set tests`
@@ -74,8 +74,36 @@ Every checkpoint records what was planned, what was actually built, every bug ca
 
 ---
 
+## Checkpoint 3 — Orders Application & Transactional Inventory Engine
+- **Status:** Completed, awaiting user approval (`APPROVED CHECKPOINT 3`)
+- **Branch:** `feat/orders-inventory-engine`
+- **Built:**
+  - Types & validation: `src/types/orders.ts`, `src/lib/validation/orders.ts`.
+  - Services (`server-only`):
+    - `src/services/orders/order-rules.ts` (central transition matrix, timeline steps, Warehouse visibility allowlist).
+    - `src/services/orders/stock-effects.ts` (deterministic lock ordering, sequential single-session ACID `RESERVE` / `RELEASE` / `DISPATCH` updates with conditional `$expr` guards and append-only `stockMovements`).
+    - `src/services/orders/order-mutations.ts` (customer creation, multi-item order creation with server-computed prices & duplicate `(productId, warehouseId)` merging).
+    - `src/services/orders/order-transitions.ts` (optimistic status precondition + `idempotencyKeys` inside same MongoDB transaction + `E11000` race replay).
+    - `src/services/orders/order-queries.ts` (tenant-scoped customer/order queries with server-enforced Warehouse status visibility).
+  - Seed (`scripts/seed-orders.ts`, `scripts/seed-order-fixtures.ts`): 50 customers (25/company), **2,200 orders** (1,100/company), **9,647 timeline events**, **471 active reservations** matching inventory mathematically (`1,694 === 1,694`, `badInv === 0`).
+  - APIs & Server Actions: `/api/orders`, `/api/orders/[id]`, `/api/orders/[id]/transition`, `/api/orders/customers`, `src/features/orders/actions.ts`.
+  - UI: `/orders`, `/orders/new`, `/orders/customers`, `/orders/[id]`, `OrderTimeline`, `OrderToolbar`, `OrderActionButtons`, `NewOrderForm`, `CreateCustomerModal`.
+- **Bugs Caught & Fixed:**
+  1. `orders-transactions.test.ts` hit 339 lines → split into `orders-transactions.test.ts` + `orders-guards.test.ts` so all 118/118 files stay `<= 300` lines.
+  2. React 19 `react-hooks/purity` in `OrderActionButtons.tsx` (`Date.now`/`Math.random` fallback) → switched to `crypto.randomUUID()`.
+  3. Stale `next dev` manifest after running `next build` caused `/orders/ord_mer_00001` SSR 404 while API returned 200 → restarted `next dev`; verified `200 ok=true`.
+- **Verification:**
+  - `npm run check:lines`: **118/118 pass** (<= 300 lines)
+  - `npm run lint` & `npm run typecheck`: **0 errors**
+  - `npm run build`: **PASS** (compiled in 1.47s)
+  - `MONGOMS_SYSTEM_BINARY=/opt/homebrew/bin/mongod npm run test`: **6/6 files, 25/25 tests pass across 3 consecutive runs** (including 2-way last-unit race, 5-way race, 3-way same-idempotency-key race, partial multi-item rollback, cross-tenant & RBAC guards).
+  - Live DB invariant audit: `badInv: 0`, `totalResInv: 1694`, `totalResOrders: 1694`, `coherent: true`.
+  - Live API checks: unauth `401`, Meridian `1100` orders / `55` pages, `SUBMITTED > 50k`: `97`, Warehouse drafts visible: `0` (total `809`), cross-tenant `404`, Sales approve `403`.
+  - Live SSR checks: `/orders`, `/orders/new`, `/orders/customers`, `/orders/ord_mer_00001` all `200 ok=true`.
+
+---
+
 ## Upcoming Checkpoints (Planned — Refer to `docs/ARCHITECTURE.md`)
-- **Checkpoint 3 (`feat/orders-inventory-engine`):** Customers + Orders app, 1,100+ orders/company coherently seeded with reservations/movements, `Draft → Submitted → Approved → Packed → Dispatched → Delivered` (+ `Rejected`, `Cancelled`), ACID MongoDB transaction reservation/release/deduction, idempotency keys, sequential session ops, **20+ mandatory integration & true concurrency tests**.
 - **Checkpoint 4 (`feat/dashboard-brand-site`):** Live MongoDB-aggregated Dashboard KPIs, charts (`recharts`), low-stock alerts, top products, warehouse summaries, trends.
 - **Checkpoint 5 (`feat/dashboard-brand-site`):** Static public **Soraia** D2C brand page (`/brand`) with editorial typography, GSAP ScrollTrigger + Framer Motion, reduced-motion support, mobile polish.
 - **Checkpoint 6 (`feat/ai-assistant-hardening`):** OpenRouter free-model-only streaming AI assistant (`openrouter/free` / verified `:free`), allowlisted MongoDB analytics tools, tenant/role limits, token usage logging, deterministic DB-backed fallback on 429/outage.

@@ -4,6 +4,7 @@ import { getDb, getMongoClient } from '../src/lib/db/client';
 import { COLLECTION_NAMES, getCollections } from '../src/lib/db/collections';
 import { ensureIndexes } from '../src/lib/db/indexes';
 import { seedInventory } from './seed-inventory';
+import { seedOrders } from './seed-orders';
 import {
   DEMO_PASSWORD,
   SEED_COMPANIES,
@@ -100,6 +101,10 @@ async function main() {
   const invSummary = await seedInventory(await getDb());
   console.log(
     `Inventory seed: ${invSummary.products} products, ${invSummary.inventoryRows} new warehouse rows, ${invSummary.movements} new opening movements.`
+  );
+  const ordSummary = await seedOrders(await getDb());
+  console.log(
+    `Orders seed: ${ordSummary.customers} new customers, ${ordSummary.orders} orders, ${ordSummary.events} new events, ${ordSummary.reservedMovements} new active reservations.`
   );
   const client = await getMongoClient();
   await client.close();
