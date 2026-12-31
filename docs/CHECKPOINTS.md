@@ -1,0 +1,83 @@
+# Checkpoint Execution Log
+
+This file is the chronological engineering log for **Cadence Retail Ops Suite**.
+Every checkpoint records what was planned, what was actually built, every bug caught and fixed, exact verification evidence, and user approval status.
+
+> Source-of-truth design & invariants: [ARCHITECTURE.md](./ARCHITECTURE.md)
+> Live status & 100-point rubric tracker: [BUILD_STATUS.md](./BUILD_STATUS.md)
+
+---
+
+## Checkpoint 0 — Project Inspection & Implementation Plan
+- **Status:** Completed
+- **Branch:** `feat/foundation-auth-tenancy`
+- **Inspected:**
+  - Empty repo at `/Users/rishiksinha/Desktop/retail-ops-suite` (`origin`: `https://github.com/rishiksinha59/retail-ops-suite.git`).
+  - Runtime: Node `v25.8.1`, npm `11.11.0`, local `mongod` `v8.2.2`, `mongosh` `2.5.9`.
+  - Existing standalone `mongod` on port `27017` left untouched; dedicated replica set `rs0` started on port `27018` (`--dbpath /tmp/cadence-mongo-rs0`).
+- **Planned:**
+  - Next.js `16.5.3` App Router, React `19.3.1`, TypeScript `~5.9.3`, MongoDB driver `7.10.1`, NextAuth `5.0.0-beta.32`, Zod `4.6.7`, `bcryptjs`, `sass@^1.109.0`, Tailwind CSS `4.3.5`, shadcn/ui (`radix-ui`), `react-icons`, Vitest `5.1.2`, `mongodb-memory-server`.
+  - 11 collections, 22 indexes, 2 isolated tenants (`Meridian Retail Supply`, `Northstar Wholesale Co.`), 4 warehouses, 6 seeded accounts, 500+ products, 2,200+ orders, static `/brand` (`Soraia`), OpenRouter free-tier AI assistant.
+  - 5-PR Git strategy targeting `main`.
+
+---
+
+## Checkpoint 1 — Foundation, Authentication & Multi-Tenancy
+- **Status:** Approved (`APPROVED CHECKPOINT 1`) · Merged to `main` (`b8e517b`)
+- **Branch:** `feat/foundation-auth-tenancy`
+- **Commits:**
+  - `4eb66c5` — `chore: initialize Next.js 16 foundation, CI workflow, and architecture docs`
+  - `67f0e07` — `feat(auth): add MongoDB replica-set DAL, NextAuth v5, RBAC, and seed script`
+  - `0f6f173` — `feat(ui): add SCSS design system, login flow, suite shell, and app switcher`
+  - `8fdbced` — `fix(auth): invoke logoutAction directly via DropdownMenuItem onSelect`
+- **Built:**
+  - Config, ESLint, TypeScript `strict` + `noUncheckedIndexedAccess`, 300-line file cap guard (`scripts/check-file-lines.mjs`), GitHub Actions CI (`.github/workflows/ci.yml`), `.env.example`.
+  - MongoDB singleton (`src/lib/db/client.ts`), collection registry (`src/lib/db/collections.ts`), 22 indexes (`src/lib/db/indexes.ts`).
+  - NextAuth v5 edge/server split (`src/lib/auth/auth.edge.ts`, `auth.ts`, `session.ts`), Next.js 16 `src/proxy.ts`, centralized RBAC (`src/lib/permissions/permissions.ts`), tenant-isolated DAL (`src/lib/dal/tenant.ts`).
+  - Seed script (`scripts/seed.ts`): 2 companies, 4 warehouses, 6 role-specific users (idempotent without `--reset`).
+  - Accessible `/login` form, desktop sidebar, mobile `<dialog>` drawer, `AppSwitcher`, `UserMenu`, `/dashboard` tenant overview shell.
+- **Bugs Caught & Fixed:**
+  1. `sass@2.3.0` conflicted with `next@16.5.3` (`peerOptional sass@"^1.3.0"`) → pinned `sass@^1.109.0`.
+  2. `mongodb@8.0.0` required `node >= 22.24.0` → selected `mongodb@7.10.1` (`node >= 20.19.0`) for Vercel compatibility.
+  3. React 19 `ref` typing failed on `Input` / `Button` (`InputHTMLAttributes` → `ComponentProps<'input'>`).
+  4. Radix `DropdownMenuItem` unmounted nested logout `<form>` on click → switched to `onSelect` + `useTransition` invoking `logoutAction()`.
+- **Verification:**
+  - `check:lines`: 64/64 pass · `lint`: 0 errors · `typecheck`: 0 errors · `test`: 11/11 pass (`MongoMemoryReplSet`) · `build`: pass.
+  - Live API: health `replicaSet:rs0`, unauth `307`/`401`, bad login rejected, all 6 logins OK, cross-tenant warehouse `404`, RBAC `200`/`403`.
+
+---
+
+## Checkpoint 2 — Inventory Application
+- **Status:** Bug-fixed, awaiting re-review (`APPROVED CHECKPOINT 2`)
+- **Branch:** `feat/inventory-module`
+- **Commits:**
+  - `320355b` — `feat(inventory): add transactional stock services, 500-product seed, and replica-set tests`
+  - `20f326a` — `feat(inventory): add RBAC-protected inventory API routes and server actions`
+  - `1720c68` — `feat(ui): add reusable DataTable, inventory catalog, product detail, and stock ledger views`
+  - *(plus `fix(inventory)` commit removing `'use client'` and function prop from `Pagination`)*
+- **Built:**
+  - Reusable `DataTable`, `SearchInput`, `Pagination`, `LoadingState`, `ModalDialog`.
+  - Seed (`scripts/seed-inventory.ts`): 500 products (250 Meridian + 250 Northstar), 1,000 warehouse stock rows, 940 opening movements.
+  - Services: `inventory-queries.ts`, `movement-queries.ts`, `inventory-mutations.ts`, `stock-adjustments.ts`.
+  - APIs: `/api/inventory/products`, `/api/inventory/products/[id]`, `/api/inventory/adjust`, `/api/inventory/movements`.
+  - Server Actions: `createProductAction`, `updateProductAction`, `adjustStockAction`.
+  - Pages: `/inventory` (server-side search/filters/sort/pagination, per-warehouse Available vs Reserved), `/inventory/[id]` (warehouse cards, Edit, Adjust, product history), `/inventory/history` (global ledger).
+- **Bugs Caught & Fixed:**
+  1. `ConflictingOperationInProgress` inside `adjustStock` transaction caused by `Promise.all` running two reads concurrently on one MongoDB `ClientSession` → converted to sequential `await` calls.
+  2. `inventory-mutations.ts` hit 302 lines → split `adjustStock` into `stock-adjustments.ts` so all files are <= 300 lines.
+  3. ESLint `react-hooks/set-state-in-effect` in `SearchInput.tsx` → replaced `useEffect` sync with ref-based debounce timer.
+  4. **RSC runtime error on `/inventory` (reported by user):** `Pagination.tsx` was marked `'use client'` while accepting function prop `buildHref` from Server Components → removed `'use client'` and switched props to serializable `prevHref: string | null` and `nextHref: string | null`.
+- **Verification:**
+  - `check:lines`: 92/92 pass · `lint`: 0 errors · `typecheck`: 0 errors · `test`: 17/17 pass (`MongoMemoryReplSet`) · `build`: pass.
+  - Live API: unauth `401`, Meridian `250` products / `13` pages, SKU search, low (`35`) & out (`15`) filters, pagination boundary (`13→10`, `14→0`), cross-tenant `404`, Sales adjust `403`, movements `470`.
+  - Live SSR: verified `/inventory`, `/inventory/prd_mer_0001`, `/inventory/history` return `200` with zero RSC serialization errors.
+
+---
+
+## Upcoming Checkpoints (Planned — Refer to `docs/ARCHITECTURE.md`)
+- **Checkpoint 3 (`feat/orders-inventory-engine`):** Customers + Orders app, 1,100+ orders/company coherently seeded with reservations/movements, `Draft → Submitted → Approved → Packed → Dispatched → Delivered` (+ `Rejected`, `Cancelled`), ACID MongoDB transaction reservation/release/deduction, idempotency keys, sequential session ops, **20+ mandatory integration & true concurrency tests**.
+- **Checkpoint 4 (`feat/dashboard-brand-site`):** Live MongoDB-aggregated Dashboard KPIs, charts (`recharts`), low-stock alerts, top products, warehouse summaries, trends.
+- **Checkpoint 5 (`feat/dashboard-brand-site`):** Static public **Soraia** D2C brand page (`/brand`) with editorial typography, GSAP ScrollTrigger + Framer Motion, reduced-motion support, mobile polish.
+- **Checkpoint 6 (`feat/ai-assistant-hardening`):** OpenRouter free-model-only streaming AI assistant (`openrouter/free` / verified `:free`), allowlisted MongoDB analytics tools, tenant/role limits, token usage logging, deterministic DB-backed fallback on 429/outage.
+- **Checkpoint 7 (`feat/ai-assistant-hardening`):** Full QA/security/perf review, Playwright E2E suite, bundle/index audit, `README.md`, `AI_WORKFLOW.md`, timed video script.
+- **Checkpoint 8:** Free-tier production deployment (Vercel Hobby + MongoDB Atlas M0 + OpenRouter free) & final rubric audit.
