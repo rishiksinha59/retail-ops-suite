@@ -32,7 +32,11 @@ export function classifyIntent(question: string): {
   intent: AssistantIntent;
   threshold?: number;
 } {
-  const q = question.toLowerCase();
+  const q = question.trim().toLowerCase();
+
+  if (/^(hi|hello|hey|good morning|good afternoon|good evening|help|what can you do)[!?. ]*$/.test(q)) {
+    return { intent: 'UNSUPPORTED' };
+  }
 
   if (/(run out|stockout|deplet|empty first|earliest shortage|run low first)/.test(q)) {
     return { intent: 'STOCKOUT_RISK' };
@@ -119,7 +123,14 @@ export async function executeGroundedIntent(
           totalAmount: { $gt: threshold },
         },
         {
-          projection: { _id: 1, orderNumber: 1, customerName: 1, totalAmount: 1, createdAt: 1 },
+          projection: {
+            _id: 1,
+            orderNumber: 1,
+            customerName: 1,
+            totalAmount: 1,
+            status: 1,
+            createdAt: 1,
+          },
         }
       )
       .sort({ totalAmount: -1 })

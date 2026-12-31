@@ -22,7 +22,18 @@ export async function streamFromOpenRouter(
   usage: OpenRouterUsage;
   resolvedModel: string;
 }> {
-  const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+  const baseBody = {
+    model: params.model,
+    stream: true,
+    temperature: 0.2,
+    max_tokens: 1200,
+    messages: [
+      { role: 'system', content: params.systemPrompt },
+      { role: 'user', content: params.userPrompt },
+    ],
+  };
+
+  let res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${params.apiKey}`,
@@ -30,18 +41,24 @@ export async function streamFromOpenRouter(
       'HTTP-Referer': process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000',
       'X-Title': process.env.OPENROUTER_APP_TITLE ?? 'Cadence Retail Ops Suite',
     },
-    body: JSON.stringify({
-      model: params.model,
-      stream: true,
-      temperature: 0.2,
-      max_tokens: 450,
-      messages: [
-        { role: 'system', content: params.systemPrompt },
-        { role: 'user', content: params.userPrompt },
-      ],
-    }),
+    // Disable hidden thinking tokens so reasoning-capable free models stream content immediately.
+    body: JSON.stringify({ ...baseBody, reasoning: { max_tokens: 0 } }),
     signal: params.signal ?? AbortSignal.timeout(25_000),
   });
+
+  if (res.status === 400) {
+    res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${params.apiKey}`,
+        'Content-Type': 'application/json',
+        'HTTP-Referer': process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000',
+        'X-Title': process.env.OPENROUTER_APP_TITLE ?? 'Cadence Retail Ops Suite',
+      },
+      body: JSON.stringify(baseBody),
+      signal: params.signal ?? AbortSignal.timeout(25_000),
+    });
+  }
 
   if (res.status === 429) {
     const err = new Error('OpenRouter free tier rate limit reached (HTTP 429).');
