@@ -27,7 +27,24 @@ export async function listStockMovements(
   const skip = (query.page - 1) * query.pageSize;
   const [docs, total, warehouses] = await Promise.all([
     cols.stockMovements
-      .find(filter)
+      .find(filter, {
+        projection: {
+          _id: 1,
+          productId: 1,
+          warehouseId: 1,
+          movementType: 1,
+          quantityDelta: 1,
+          reservedDelta: 1,
+          onHandAfter: 1,
+          reservedAfter: 1,
+          reason: 1,
+          orderId: 1,
+          orderNumber: 1,
+          performedBy: 1,
+          performedByName: 1,
+          createdAt: 1,
+        },
+      })
       .sort({ createdAt: -1, _id: -1 })
       .skip(skip)
       .limit(query.pageSize)

@@ -18,10 +18,14 @@ export interface BrandProduct {
 export interface CraftChapter {
   id: string;
   index: string;
+  stageLabel: string;
+  reading: string;
   title: string;
   subtitle: string;
   body: string;
   metric: string;
+  image: string;
+  imageAlt: string;
 }
 
 export const GLAZE_OPTIONS: readonly GlazeOption[] = [
@@ -77,26 +81,38 @@ export const CRAFT_CHAPTERS: readonly CraftChapter[] = [
   {
     id: 'clay',
     index: '01',
+    stageLabel: 'Raw Earth',
+    reading: '22°C',
     title: 'Single-Origin Clay',
     subtitle: 'Iron-rich stoneware dug within 60 km of our studio.',
     body: 'Every batch begins with washed river stoneware blended with fine volcanic grog for quiet tactile grain that deepens over decades of daily use.',
     metric: '100% Lead-Free Mineral Clay',
+    image: '/brand/product-vessel.jpg',
+    imageAlt: 'Raw hand-thrown Soraia mineral stoneware carafe in soft daylight',
   },
   {
     id: 'wheel',
     index: '02',
+    stageLabel: 'Wheel & Form',
+    reading: '168 hrs',
     title: 'Slow Wheel Throwing',
     subtitle: 'Balanced rim weight. Zero industrial molds.',
     body: 'Small teams of ceramicists throw, trim, and air-cure each silhouette over seven days—leaving subtle rings of hand pressure inside every vessel.',
     metric: '7 Days Natural Air Curing',
+    image: '/brand/craft-kiln.jpg',
+    imageAlt: 'Ceramic artisan hands shaping a stoneware vessel on a wheel',
   },
   {
     id: 'firing',
     index: '03',
+    stageLabel: 'Kiln Fire',
+    reading: '1,280°C',
     title: 'Reduction Kiln Firing',
     subtitle: 'Fired to vitrification for restaurant-grade durability.',
     body: 'Thirty-six hours at 1,280°C locks each matte mineral glaze into the clay body, yielding non-porous stoneware built for both quiet homes and busy dining rooms.',
     metric: '1,280°C High-Fire Finish',
+    image: '/brand/product-dinnerware.jpg',
+    imageAlt: 'High-fired matte stoneware dinner plates and bowls stacked carefully',
   },
 ];
 

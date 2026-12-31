@@ -28,7 +28,20 @@ export async function listCustomers(
   }
 
   const docs = await cols.customers
-    .find(filter)
+    .find(filter, {
+      projection: {
+        _id: 1,
+        code: 1,
+        name: 1,
+        contactName: 1,
+        email: 1,
+        phone: 1,
+        city: 1,
+        state: 1,
+        gstin: 1,
+        createdAt: 1,
+      },
+    })
     .sort({ name: 1 })
     .limit(200)
     .toArray();
@@ -103,7 +116,20 @@ export async function listOrders(
   const skip = (query.page - 1) * query.pageSize;
   const [docs, total] = await Promise.all([
     cols.orders
-      .find(filter)
+      .find(filter, {
+        projection: {
+          _id: 1,
+          orderNumber: 1,
+          customerId: 1,
+          customerName: 1,
+          'lineItems.quantity': 1,
+          totalAmount: 1,
+          status: 1,
+          createdByName: 1,
+          createdAt: 1,
+          updatedAt: 1,
+        },
+      })
       .sort(sort)
       .skip(skip)
       .limit(query.pageSize)
@@ -158,11 +184,41 @@ export async function getOrderDetail(
 
   const [events, movements] = await Promise.all([
     cols.orderEvents
-      .find({ tenantId: scopedTenantId, orderId: order._id })
+      .find(
+        { tenantId: scopedTenantId, orderId: order._id },
+        {
+          projection: {
+            _id: 1,
+            previousStatus: 1,
+            newStatus: 1,
+            performedBy: 1,
+            performedByName: 1,
+            notes: 1,
+            createdAt: 1,
+          },
+        }
+      )
       .sort({ createdAt: 1, _id: 1 })
       .toArray(),
     cols.stockMovements
-      .find({ tenantId: scopedTenantId, orderId: order._id })
+      .find(
+        { tenantId: scopedTenantId, orderId: order._id },
+        {
+          projection: {
+            _id: 1,
+            productId: 1,
+            warehouseId: 1,
+            movementType: 1,
+            quantityDelta: 1,
+            reservedDelta: 1,
+            onHandAfter: 1,
+            reservedAfter: 1,
+            reason: 1,
+            performedByName: 1,
+            createdAt: 1,
+          },
+        }
+      )
       .sort({ createdAt: 1, _id: 1 })
       .toArray(),
   ]);

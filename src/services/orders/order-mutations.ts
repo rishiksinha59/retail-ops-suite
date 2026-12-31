@@ -108,17 +108,34 @@ export async function createOrder(
           throw new AppError('Customer not found.', 404, 'CUSTOMER_NOT_FOUND');
         }
 
-        const lineItems: OrderLineItem[] = [];
-        let totalAmount = 0;
+        // Batch product & warehouse lookups sequentially on the transaction session (2 reads instead of 2N).
+        const productIds = [...new Set(normalizedItems.map((row) => row.productId))];
+        const warehouseIds = [...new Set(normalizedItems.map((row) => row.warehouseId))];
 
-        for (const row of normalizedItems) {
-          const product = await cols.products.findOne(
-            { _id: row.productId, tenantId: ctx.tenantId, isActive: true },
+        const products = await cols.products
+          .find(
+            { _id: { $in: productIds }, tenantId: ctx.tenantId, isActive: true },
             {
               projection: { _id: 1, sku: 1, name: 1, unitPrice: 1 },
               session,
             }
-          );
+          )
+          .toArray();
+        const productMap = new Map(products.map((p) => [p._id, p]));
+
+        const warehouses = await cols.warehouses
+          .find(
+            { _id: { $in: warehouseIds }, tenantId: ctx.tenantId, isActive: true },
+            { projection: { _id: 1, code: 1 }, session }
+          )
+          .toArray();
+        const warehouseMap = new Map(warehouses.map((w) => [w._id, w]));
+
+        const lineItems: OrderLineItem[] = [];
+        let totalAmount = 0;
+
+        for (const row of normalizedItems) {
+          const product = productMap.get(row.productId);
           if (!product) {
             throw new AppError(
               'One or more selected products were not found in your company catalog.',
@@ -127,10 +144,7 @@ export async function createOrder(
             );
           }
 
-          const warehouse = await cols.warehouses.findOne(
-            { _id: row.warehouseId, tenantId: ctx.tenantId, isActive: true },
-            { projection: { _id: 1, code: 1 }, session }
-          );
+          const warehouse = warehouseMap.get(row.warehouseId);
           if (!warehouse) {
             throw new AppError(
               'One or more selected warehouses do not belong to your company.',
