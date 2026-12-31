@@ -120,7 +120,7 @@ Every checkpoint records what was planned, what was actually built, every bug ca
 ---
 
 ## Checkpoint 5 — Premium Public D2C Brand Website (`/brand` — Soraia)
-- **Status:** Completed, awaiting user approval (`APPROVED CHECKPOINT 5`)
+- **Status:** Approved (`APPROVED CHECKPOINT 5`) · Merged to `main` (`41a1078`)
 - **Branch:** `feat/dashboard-brand-site`
 - **Built:**
   - Dedicated visual identity (`src/styles/brand.scss`, `Cormorant Garamond` display serif + `Plus Jakarta Sans` sans, warm limestone/espresso/clay palette) isolated from internal admin dashboard.
@@ -135,7 +135,24 @@ Every checkpoint records what was planned, what was actually built, every bug ca
 
 ---
 
+## Checkpoint 6 — OpenRouter Free-Tier AI Assistant
+- **Status:** Completed, awaiting user approval (`APPROVED CHECKPOINT 6`)
+- **Branch:** `feat/ai-assistant-hardening`
+- **Built:**
+  - Strict zero-cost policy (`src/services/assistant/model-policy.ts`): permits ONLY `openrouter/free` or `:free` models with catalog pricing verification (`prompt===0 && completion===0`, fail-closed).
+  - Allowlisted tenant- & role-scoped analytics intents (`src/services/assistant/analytics-intent.ts`): `STOCKOUT_RISK`, `PENDING_ABOVE`, `LOW_STOCK`, `WAREHOUSE_STOCK`, `TOP_PRODUCTS`, `ORDER_SUMMARY`, `UNSUPPORTED` — zero arbitrary DB queries; Warehouse blocked from `PENDING_ABOVE`.
+  - Real SSE streaming client (`src/services/assistant/openrouter-stream.ts`) handling `429`, HTTP/timeout errors, malformed events, empty responses, and final `usage` chunks.
+  - Token usage logger (`src/services/assistant/usage-logger.ts`) recording real counts (or explicit `null` in fallback mode) into `aiUsageLogs`; Admin sees tenant-wide, Sales/Warehouse see own.
+  - Route Handlers: `POST /api/assistant/chat` (`text/event-stream`), `GET /api/assistant/usage`.
+  - UI: `/assistant`, `AssistantChat.tsx`, `AssistantMessageBubble.tsx`, `AssistantUsageCard.tsx` with mode badge (**Live LLM** vs **DB Fallback**), sample chips, grounded data tables, retry button, and usage history.
+- **Verification:**
+  - `npm run check:lines`: **145/145 pass** (split `AssistantMessageBubble` & `AssistantUsageCard` after initial `AssistantChat` hit 378 lines).
+  - `npm run lint` & `npm run typecheck`: **0 errors**.
+  - `MONGOMS_SYSTEM_BINARY=/opt/homebrew/bin/mongod npm run test`: **8/8 files, 30/30 tests pass**.
+  - Live SSE checks: unauth `401`, Admin SSE `200 text/event-stream` (`meta`/`delta`/`table`/`usage`/`done`), Warehouse `PENDING_ABOVE` restricted (`true`), usage logs recorded (`2`), SSR `/assistant` `200`.
+
+---
+
 ## Upcoming Checkpoints (Planned — Refer to `docs/ARCHITECTURE.md`)
-- **Checkpoint 6 (`feat/ai-assistant-hardening`):** OpenRouter free-model-only streaming AI assistant (`openrouter/free` / verified `:free`), allowlisted MongoDB analytics tools, tenant/role limits, token usage logging, deterministic DB-backed fallback on 429/outage.
-- **Checkpoint 7 (`feat/ai-assistant-hardening`):** Full QA/security/perf review, Playwright E2E suite, bundle/index audit, `README.md`, `AI_WORKFLOW.md`, timed video script.
-- **Checkpoint 8:** Free-tier production deployment (Vercel Hobby + MongoDB Atlas M0 + OpenRouter free) & final rubric audit.
+- **Checkpoint 7 (`feat/ai-assistant-hardening`):** Final QA/security/perf hardening (remove duplicate parenthetical order number in `MovementTable`, remove unused `@types/bcryptjs`), full `README.md` with architecture diagram & test credentials, `AI_WORKFLOW.md`, and 10–15 minute timed video recording script.
+- **Checkpoint 8:** Free-tier production deployment (Vercel Hobby + MongoDB Atlas M0 + OpenRouter free key) & final rubric audit.

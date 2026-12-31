@@ -1,26 +1,26 @@
 # Build Status & Rubric Tracker
 
 ## Current Status
-- **Current Stage:** Checkpoint 5 — Awaiting user approval (`APPROVED CHECKPOINT 5`)
+- **Current Stage:** Checkpoint 6 — Awaiting user approval (`APPROVED CHECKPOINT 6`)
 - **Completed Stages:**
   - Checkpoint 0 — Project inspection & architecture plan
   - Checkpoint 1 — Foundation, NextAuth v5, RBAC, multi-tenancy (`APPROVED CHECKPOINT 1`, merged `b8e517b`)
   - Checkpoint 2 — Inventory app, 500 products, ledger, reusable table (`APPROVED CHECKPOINT 2`, merged `dd790b0`)
   - Checkpoint 3 — Orders app, customers, ACID stock engine, concurrency tests (screenshot verified & merged `177e627`)
   - Checkpoint 4 — Live operational dashboard with Recharts (`APPROVED CHECKPOINT 4`)
-  - Checkpoint 5 — Static public **Soraia** D2C brand page (`/brand`) with 4 bespoke editorial photographs, GSAP ScrollTrigger, Framer Motion, reduced-motion support, glaze swatches, and interactive bag drawer
+  - Checkpoint 5 — Static public **Soraia** D2C brand page (`APPROVED CHECKPOINT 5`, merged `41a1078`)
+  - Checkpoint 6 — OpenRouter free-tier streaming AI assistant, allowlisted DB intents, role limits, token usage logger, and deterministic fallback
 - **Pending Stages:**
-  - Checkpoint 6: OpenRouter free-tier AI assistant (streaming + deterministic fallback)
-  - Checkpoint 7: Quality, security, performance hardening & Playwright E2E
-  - Checkpoint 8: Production deployment (Vercel Hobby + Atlas M0), README, AI_WORKFLOW, video script
-- **Latest Checkpoint Approval:** `APPROVED CHECKPOINT 4`
+  - Checkpoint 7: QA/security/perf hardening, `README.md`, `AI_WORKFLOW.md`, timed video script
+  - Checkpoint 8: Production deployment (Vercel Hobby + Atlas M0 + OpenRouter free) & final rubric audit
+- **Latest Checkpoint Approval:** `APPROVED CHECKPOINT 5`
 
 ## Pull Requests
 1. `feat/foundation-auth-tenancy` → merged to `main` (`b8e517b`) — CP0 & CP1
 2. `feat/inventory-module` → merged to `main` (`dd790b0`) — CP2
 3. `feat/orders-inventory-engine` → merged to `main` (`177e627`) — CP3
-4. `feat/dashboard-brand-site` → pushed (CP4 complete, CP5 pending)
-5. `feat/ai-assistant-hardening` — CP6 & CP7 (planned)
+4. `feat/dashboard-brand-site` → merged to `main` (`41a1078`) — CP4 & CP5
+5. `feat/ai-assistant-hardening` → pushed, awaiting CP6 approval — CP6 & CP7
 
 ## 100-Point Rubric Coverage Matrix
 | Category | Max | Status | Evidence / Remaining Gaps |
