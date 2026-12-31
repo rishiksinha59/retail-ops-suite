@@ -1,0 +1,131 @@
+.soraia-root {
+  --soraia-bg: #f6f2eb;
+  --soraia-surface: #fbf9f5;
+  --soraia-stone: #ebe4d8;
+  --soraia-ink: #1c1814;
+  --soraia-muted: #655b50;
+  --soraia-border: #dfd6c8;
+  --soraia-clay: #9c4e2e;
+  --soraia-clay-hover: #7f3d22;
+
+  background-color: var(--soraia-bg);
+  color: var(--soraia-ink);
+  font-family: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  min-height: 100svh;
+  overflow-x: clip;
+}
+
+.soraia-serif {
+  font-family: var(--font-cormorant), Georgia, serif;
+}
+
+.soraia-hairline {
+  border-color: var(--soraia-border);
+}
+
+.soraia-nav {
+  position: fixed;
+  inset-inline: 0;
+  top: 0;
+  z-index: 40;
+  transition: background-color 280ms ease, border-color 280ms ease, backdrop-filter 280ms ease;
+
+  &[data-scrolled='true'] {
+    background-color: rgba(246, 242, 235, 0.88);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--soraia-border);
+  }
+}
+
+.soraia-marquee {
+  display: flex;
+  width: max-content;
+  gap: 3rem;
+  animation: soraia-scroll 28s linear infinite;
+
+  &:hover {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes soraia-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.soraia-craft-progress {
+  position: relative;
+  height: 2px;
+  width: 100%;
+  background: var(--soraia-border);
+  overflow: hidden;
+}
+
+.soraia-craft-progress-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--soraia-clay);
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+
+.soraia-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background: var(--soraia-ink);
+  color: var(--soraia-surface);
+  border-radius: 9999px;
+  padding: 0.8rem 1.75rem;
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transition: background-color 220ms ease, transform 220ms ease;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--soraia-clay);
+    transform: translateY(-1px);
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
+}
+
+.soraia-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  border: 1px solid var(--soraia-ink);
+  color: var(--soraia-ink);
+  border-radius: 9999px;
+  padding: 0.75rem 1.5rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transition: background-color 220ms ease, color 220ms ease;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--soraia-ink);
+    color: var(--soraia-surface);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .soraia-marquee {
+    animation: none;
+  }
+  .soraia-craft-progress-fill {
+    transform: scaleX(1);
+  }
+}
