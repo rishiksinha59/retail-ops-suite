@@ -136,8 +136,25 @@ Every checkpoint records what was planned, what was actually built, every bug ca
 ---
 
 ## Checkpoint 6 — OpenRouter Free-Tier AI Assistant
-- **Status:** Completed, awaiting user approval (`APPROVED CHECKPOINT 6`)
+- **Status:** Verified live by user (`particle-ai/particle-1:free`, `837` tokens, exact DB match + `UNSUPPORTED` guard!)
 - **Branch:** `feat/ai-assistant-hardening`
+- **Additional Fix (`aa2bfe9`):** Disabled hidden reasoning tokens (`reasoning: { max_tokens: 0 }`, `max_tokens: 1200`) after live diagnostic caught `nvidia/nemotron-3.5-lightning:free` burning all 450 tokens on reasoning with empty `delta.content`. Added `status: 1` to `PENDING_ABOVE` projection.
+
+## Checkpoint 7 — Quality, Security & Final Documentation Hardening
+- **Status:** Completed
+- **Branch:** `feat/ai-assistant-hardening`
+- **Built:**
+  - Polished `MovementTable.tsx` to avoid duplicating the order number inside the reason cell when already present.
+  - Wrote complete `README.md`, `AI_WORKFLOW.md`, and 10–15 min `docs/VIDEO_SCRIPT.md`.
+  - Updated `docs/BUILD_STATUS.md` with full 100-point rubric audit and deployment checklist.
+- **Security & Quality Verification:** Run clean secret scan, `check:lines`, `lint`, `typecheck`, `test`, and production `build`.
+
+---
+
+## Checkpoint 8 — Production Deployment (User-Owned Free-Tier Steps)
+- Provision MongoDB Atlas M0 free cluster, run `MONGODB_URI="<atlas>" npm run seed`.
+- Deploy `main` to Vercel Hobby with env vars from `.env.example`.
+- Record 10–15 min Google Drive video (*Anyone with the link*), verify in incognito, email `hr@epigrowwglobal.com` (CC `arkalal@epigrowwglobal.com`).
 - **Built:**
   - Strict zero-cost policy (`src/services/assistant/model-policy.ts`): permits ONLY `openrouter/free` or `:free` models with catalog pricing verification (`prompt===0 && completion===0`, fail-closed).
   - Allowlisted tenant- & role-scoped analytics intents (`src/services/assistant/analytics-intent.ts`): `STOCKOUT_RISK`, `PENDING_ABOVE`, `LOW_STOCK`, `WAREHOUSE_STOCK`, `TOP_PRODUCTS`, `ORDER_SUMMARY`, `UNSUPPORTED` — zero arbitrary DB queries; Warehouse blocked from `PENDING_ABOVE`.

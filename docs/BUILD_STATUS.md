@@ -1,44 +1,38 @@
-# Build Status & Rubric Tracker
+# Build Status & 100-Point Rubric Audit
 
 ## Current Status
-- **Current Stage:** Checkpoint 6 — Awaiting user approval (`APPROVED CHECKPOINT 6`)
+- **Current Stage:** Checkpoint 7 Complete — Ready for **Checkpoint 8 (Vercel + MongoDB Atlas M0 Deploy & Video Demo)**
 - **Completed Stages:**
-  - Checkpoint 0 — Project inspection & architecture plan
-  - Checkpoint 1 — Foundation, NextAuth v5, RBAC, multi-tenancy (`APPROVED CHECKPOINT 1`, merged `b8e517b`)
-  - Checkpoint 2 — Inventory app, 500 products, ledger, reusable table (`APPROVED CHECKPOINT 2`, merged `dd790b0`)
-  - Checkpoint 3 — Orders app, customers, ACID stock engine, concurrency tests (screenshot verified & merged `177e627`)
-  - Checkpoint 4 — Live operational dashboard with Recharts (`APPROVED CHECKPOINT 4`)
-  - Checkpoint 5 — Static public **Soraia** D2C brand page (`APPROVED CHECKPOINT 5`, merged `41a1078`)
-  - Checkpoint 6 — OpenRouter free-tier streaming AI assistant, allowlisted DB intents, role limits, token usage logger, and deterministic fallback
-- **Pending Stages:**
-  - Checkpoint 7: QA/security/perf hardening, `README.md`, `AI_WORKFLOW.md`, timed video script
-  - Checkpoint 8: Production deployment (Vercel Hobby + Atlas M0 + OpenRouter free) & final rubric audit
-- **Latest Checkpoint Approval:** `APPROVED CHECKPOINT 5`
+  - Checkpoint 0 — Project inspection & architecture blueprint
+  - Checkpoint 1 — Foundation, NextAuth v5, RBAC, multi-tenancy (`APPROVED`, merged `b8e517b`)
+  - Checkpoint 2 — Inventory app, 500 products, ledger, reusable table (`APPROVED`, merged `dd790b0`)
+  - Checkpoint 3 — Orders app, customers, ACID stock engine, concurrency tests (screenshot verified, merged `177e627`)
+  - Checkpoint 4 — Live operational dashboard with Recharts (`APPROVED`)
+  - Checkpoint 5 — Static public **Soraia** D2C brand page (`APPROVED`, merged `41a1078`)
+  - Checkpoint 6 — OpenRouter free-tier SSE streaming AI assistant (live verified with `particle-ai/particle-1:free` & `nvidia/nemotron-3.5-super-vl:free` + `UNSUPPORTED` guard)
+  - Checkpoint 7 — MovementTable polish, secret scan, full verification, `README.md`, `AI_WORKFLOW.md`, `docs/VIDEO_SCRIPT.md`
+- **Pending User Actions (Checkpoint 8):**
+  1. Provision free MongoDB Atlas M0 cluster + run `npm run seed` against it
+  2. Deploy on Vercel Hobby with `.env.example` keys
+  3. Record 10–15 min demo video using [VIDEO_SCRIPT.md](./VIDEO_SCRIPT.md), upload to Google Drive (*Anyone with the link*), test incognito
+  4. Send submission email to `hr@epigrowwglobal.com` (CC `arkalal@epigrowwglobal.com`)
 
-## Pull Requests
+## Pull Requests (5 Meaningful Feature Branches)
 1. `feat/foundation-auth-tenancy` → merged to `main` (`b8e517b`) — CP0 & CP1
 2. `feat/inventory-module` → merged to `main` (`dd790b0`) — CP2
 3. `feat/orders-inventory-engine` → merged to `main` (`177e627`) — CP3
 4. `feat/dashboard-brand-site` → merged to `main` (`41a1078`) — CP4 & CP5
-5. `feat/ai-assistant-hardening` → pushed, awaiting CP6 approval — CP6 & CP7
+5. `feat/ai-assistant-hardening` → merging to `main` — CP6 & CP7
 
-## 100-Point Rubric Coverage Matrix
-| Category | Max | Status | Evidence / Remaining Gaps |
-|---|---:|---|---|
-| Backend and data | 25 | CP1–CP3 Verified | Replica-set ACID transactions, sequential session ops, deterministic lock ordering, dual idempotency protection, partial rollback verified, **2-way & 5-way race tests pass**, **1,694===1,694 seed reservation coherence**, **0 negative stock rows**, cross-tenant `404`, RBAC `403`. |
-| UI/UX and motion | 20 | CP1–CP3 Built | Clean Cadence shell, Inventory & Orders apps, 6-step `OrderTimeline`, multi-item order composer, customer directory. Soraia `/brand` motion lands in CP5. |
-| Working product | 15 | CP1–CP3 Running | Full `Draft → Submitted → Approved → Packed → Dispatched → Delivered` (+ `Rejected`/`Cancelled`) live on `http://localhost:3000`. Vercel deploy in CP8. |
-| Code quality | 15 | Verified (CP3) | Strict TS, 0 ESLint errors, **118/118 source files <= 300 lines**, Zod v4 validation, **25/25 Vitest replica-set tests pass across 3 runs**. |
-| AI workflow | 10 | In Progress | Full log in `docs/CHECKPOINTS.md` capturing real bugs caught across CP1–CP3. |
-| AI assistant | 5 | Pending | OpenRouter free-tier SSE streaming & deterministic fallback in CP6. |
-| Git and GitHub | 5 | In Progress | PR #1 & #2 merged to `main`; PR #3 on `feat/orders-inventory-engine` with incremental commits & CI. |
-| Video and README | 5 | Pending | Full README & timed demo script finalized in CP8. |
-| **Total** | **100** | — | — |
-
-## Checkpoint 3 Test Summary
-- `npm run check:lines`: PASS (118/118 <= 300 lines)
-- `npm run lint` & `npm run typecheck`: PASS (0 errors)
-- `npm run build`: PASS (compiled in 1.47s)
-- `npm run test` (3 consecutive runs on `MongoMemoryReplSet`): PASS (6 files, 25/25 tests each run)
-- DB invariant audit: `badInv: 0`, `totalResInv: 1694`, `totalResOrders: 1694`, `coherent: true`
-- Live API & SSR checks: PASS (`401`, `1100` orders, `97` pending > ₹50k, Warehouse `draftsVisible: 0`, cross-tenant `404`, Sales approve `403`, all 4 SSR pages `200 ok=true`)
+## 100-Point Rubric Coverage Audit
+| Category | Max | Status | Verified Evidence | Remaining Gap |
+|---|---:|---|---|---|
+| Backend and data | 25 | Verified | Replica-set ACID TX (`rs0`), 11 collections & 22 indexes, strict tenant isolation (`404`), server RBAC (`401`/`403`), **2-way & 5-way simultaneous race tests**, **3-way same-idempotency-key race**, **partial multi-item rollback**, DB coherence (`1694===1694`, `badInv: 0`). | Atlas M0 prod deploy in CP8 |
+| UI/UX and motion | 20 | Verified | Clean Cadence SaaS shell, reusable `DataTable`/`SearchInput`/`Pagination`/`ModalDialog`, 6-step `OrderTimeline`, Recharts dashboard, **Soraia** `/brand` static flagship with 4 bespoke images, GSAP ScrollTrigger + Framer Motion + `prefers-reduced-motion` + glaze swatches + `<dialog>` bag. | Visual Playwright E2E optional |
+| Working product | 15 | Verified (Local) | Full `Draft → Delivered` (+ `Rejected`/`Cancelled`) verified end-to-end by user across roles with screenshot confirmation. | Live Vercel link in CP8 |
+| Code quality | 15 | Verified | Strict TS (`noUncheckedIndexedAccess`), 0 ESLint errors, **146/146 source files `<= 300` lines**, Zod v4 validation, **8 test files / 30 tests passing on `MongoMemoryReplSet`**, zero secrets committed. | None |
+| AI workflow | 10 | Verified | Complete [AI_WORKFLOW.md](../AI_WORKFLOW.md) + chronological [CHECKPOINTS.md](./CHECKPOINTS.md) with 5+ real caught mistakes and exact fixes. | None |
+| AI assistant | 5 | Verified (Live) | True SSE streaming via `openrouter/free` verified live (`particle-ai/particle-1:free`, `837` tokens; `nvidia/nemotron-3.5-super-vl:free`, `996` tokens), `cost: 0` guard, allowlisted intents, Warehouse restriction, `UNSUPPORTED` guard, DB fallback. | Add `OPENROUTER_API_KEY` on Vercel |
+| Git and GitHub | 5 | Verified | 5 meaningful feature branches merged `--no-ff` into `main`, incremental commits, GitHub Actions CI (`.github/workflows/ci.yml`). | Open/reference PRs on GitHub UI if desired |
+| Video and README | 5 | Ready | Comprehensive [README.md](../README.md) (setup, architecture diagram, DB design, indexes, decisions, gaps, creds) + timed [VIDEO_SCRIPT.md](./VIDEO_SCRIPT.md). | User records & uploads Google Drive video |
+| **Total** | **100** | — | — | — |
