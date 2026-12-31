@@ -49,7 +49,7 @@ export async function POST(request: Request) {
         let errorMessage: string | undefined;
 
         try {
-          if (apiKey && grounded.intent !== 'UNSUPPORTED') {
+          if (apiKey && grounded.intent !== 'UNSUPPORTED' && !grounded.restricted) {
             const policy = await verifyFreeModelPricing(configuredModel);
             if (!policy.allowed) {
               errorMessage = policy.reason;

@@ -7,7 +7,10 @@ export const inventoryQuerySchema = paginationSchema.extend({
   search: z.string().trim().max(100).optional().default(''),
   category: z.string().trim().max(60).optional().default(''),
   warehouseId: z.string().trim().max(80).optional().default(''),
-  stockStatus: z.enum(['all', 'healthy', 'low', 'out']).optional().default('all'),
+  stockStatus: z
+    .enum(['all', 'attention', 'healthy', 'low', 'out'])
+    .optional()
+    .default('all'),
   sortBy: z
     .enum(['name', 'sku', 'unitPrice', 'available', 'updatedAt'])
     .optional()

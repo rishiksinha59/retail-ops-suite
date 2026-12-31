@@ -151,10 +151,18 @@ Every checkpoint records what was planned, what was actually built, every bug ca
 
 ---
 
-## Checkpoint 8 — Production Deployment (User-Owned Free-Tier Steps)
-- Provision MongoDB Atlas M0 free cluster, run `MONGODB_URI="<atlas>" npm run seed`.
-- Deploy `main` to Vercel Hobby with env vars from `.env.example`.
-- Record 10–15 min Google Drive video (*Anyone with the link*), verify in incognito, email `hr@epigrowwglobal.com` (CC `arkalal@epigrowwglobal.com`).
+## Checkpoint 8 — Production Deployment & Post-Audit Polish (`fix/audit-polish`)
+- **Status:** Deployed & Live Verified (`https://retail-ops-suite-nine.vercel.app`)
+- **Production Infrastructure:** MongoDB Atlas M0 (`replicaSet:atlas-yylksw-shard-0`, `cadence`, seeded `500` products / `2200` orders / `totalResInv: 1702 === totalResOrders: 1702`, `badInv: 0`) + Vercel Hobby.
+- **Post-Audit Polish (`fix/audit-polish`):**
+  1. Short-circuited `restricted: true` AI queries (e.g., `WAREHOUSE` asking `PENDING_ABOVE`) in `src/app/api/assistant/chat/route.ts` so OpenRouter is skipped (`0` tokens, crisp deterministic refusal, never leaks `VERIFIED_DATA`).
+  2. Parsed inline mid-stream SSE `data: {"error": ...}` chunks in `src/services/assistant/openrouter-stream.ts` (outside JSON parse `try/catch` so `RateLimitError` / `Error` propagate cleanly).
+  3. Added `src/services/inventory/orderable-products.ts` so `/orders/new` loads all active tenant SKUs (`250+`) instead of capping at `pageSize: 100`.
+  4. Added `stockStatus: 'attention'` (`available <= reorderLevel`) in inventory validation, query, and toolbar; pointed Dashboard Low-Stock Watchlist `View all →` to `/inventory?stockStatus=attention`.
+  5. Controlled `email` input state in `src/components/shared/LoginForm.tsx` so failed login attempts preserve the entered email.
+  6. Added live Vercel URL and accurate GitHub PR tab status to `README.md`.
+- **Remaining User Actions:**
+  - Record 10–15 min Google Drive video (*Anyone with the link*), verify in incognito, email `hr@epigrowwglobal.com` (CC `arkalal@epigrowwglobal.com`).
 - **Built:**
   - Strict zero-cost policy (`src/services/assistant/model-policy.ts`): permits ONLY `openrouter/free` or `:free` models with catalog pricing verification (`prompt===0 && completion===0`, fail-closed).
   - Allowlisted tenant- & role-scoped analytics intents (`src/services/assistant/analytics-intent.ts`): `STOCKOUT_RISK`, `PENDING_ABOVE`, `LOW_STOCK`, `WAREHOUSE_STOCK`, `TOP_PRODUCTS`, `ORDER_SUMMARY`, `UNSUPPORTED` — zero arbitrary DB queries; Warehouse blocked from `PENDING_ABOVE`.

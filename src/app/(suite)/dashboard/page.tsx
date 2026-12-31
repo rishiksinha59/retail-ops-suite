@@ -164,7 +164,10 @@ export default async function DashboardPage() {
               <CardTitle>Low-Stock Watchlist</CardTitle>
               <CardDescription>SKUs needing replenishment first.</CardDescription>
             </div>
-            <Link href="/inventory?stockStatus=low" className="text-xs font-medium text-indigo-600 hover:underline">
+            <Link
+              href="/inventory?stockStatus=attention"
+              className="text-xs font-medium text-indigo-600 hover:underline"
+            >
               View all →
             </Link>
           </CardHeader>

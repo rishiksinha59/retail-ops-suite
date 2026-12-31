@@ -26,6 +26,7 @@ export interface IntentExecutionResult {
   groundedSummary: string;
   groundedContextJson: string;
   table: GroundedTable | null;
+  restricted?: boolean;
 }
 
 export function classifyIntent(question: string): {
@@ -113,6 +114,7 @@ export async function executeGroundedIntent(
           'Access restricted: Warehouse accounts cannot view unapproved Submitted orders. Try asking about stock across warehouses or low-stock products.',
         groundedContextJson: JSON.stringify({ restricted: true, role: ctx.user.role }),
         table: null,
+        restricted: true,
       };
     }
     const orders = await cols.orders

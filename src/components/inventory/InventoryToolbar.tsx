@@ -99,6 +99,7 @@ export function InventoryToolbar({
           onChange={(e) => updateParam({ stockStatus: e.target.value })}
         >
           <option value="all">All stock states</option>
+          <option value="attention">Needs attention (Low + Out)</option>
           <option value="healthy">Healthy</option>
           <option value="low">Low stock</option>
           <option value="out">Out of stock</option>
