@@ -1,31 +1,30 @@
-import Link from 'next/link';
-import { HiOutlineSparkles } from 'react-icons/hi2';
-import { Button } from '@/components/ui/button';
-import { EmptyState } from '@/components/shared/EmptyState';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { AssistantChat } from '@/components/assistant/AssistantChat';
 import { requirePageAuth } from '@/lib/auth/session';
+import { getConfiguredModelId } from '@/services/assistant/model-policy';
+import { listAiUsageLogs } from '@/services/assistant/usage-logger';
 
 export const dynamic = 'force-dynamic';
 
-export default async function AssistantPlaceholderPage() {
+export default async function AssistantPage() {
   const ctx = await requirePageAuth('assistant:query');
+  const initialLogs = await listAiUsageLogs(ctx, 15);
+  const hasApiKey = Boolean(process.env.OPENROUTER_API_KEY?.trim());
+  const configuredModel = getConfiguredModelId();
 
   return (
     <div>
       <PageHeader
         eyebrow={`AI Assistant · ${ctx.user.tenantName}`}
         title="Operations AI Assistant"
-        description="Data-grounded streaming chat powered by OpenRouter free-tier models with tenant & role enforcement."
+        description="Streaming OpenRouter assistant (verified zero-cost models only) backed by allowlisted MongoDB analytics queries and deterministic DB fallback."
       />
-      <EmptyState
-        icon={<HiOutlineSparkles />}
-        title="Scheduled for Checkpoint 6"
-        description="The streaming OpenRouter AI assistant, allowlisted MongoDB analytics queries, token usage logger, and deterministic DB fallback will be built in Checkpoint 6."
-        action={
-          <Button asChild variant="outline">
-            <Link href="/dashboard">Back to Dashboard</Link>
-          </Button>
-        }
+
+      <AssistantChat
+        hasApiKey={hasApiKey}
+        configuredModel={configuredModel}
+        tenantName={ctx.user.tenantName}
+        initialLogs={initialLogs}
       />
     </div>
   );

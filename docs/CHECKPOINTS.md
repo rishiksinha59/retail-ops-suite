@@ -120,7 +120,7 @@ Every checkpoint records what was planned, what was actually built, every bug ca
 ---
 
 ## Checkpoint 5 — Premium Public D2C Brand Website (`/brand` — Soraia)
-- **Status:** Completed, awaiting user approval (`APPROVED CHECKPOINT 5`)
+- **Status:** Approved (`APPROVED CHECKPOINT 5`) · Merged to `main` (`41a1078`)
 - **Branch:** `feat/dashboard-brand-site`
 - **Built:**
   - Dedicated visual identity (`src/styles/brand.scss`, `Cormorant Garamond` display serif + `Plus Jakarta Sans` sans, warm limestone/espresso/clay palette) isolated from internal admin dashboard.
@@ -135,7 +135,41 @@ Every checkpoint records what was planned, what was actually built, every bug ca
 
 ---
 
+## Checkpoint 6 — OpenRouter Free-Tier AI Assistant
+- **Status:** Verified live by user (`particle-ai/particle-1:free`, `837` tokens, exact DB match + `UNSUPPORTED` guard!)
+- **Branch:** `feat/ai-assistant-hardening`
+- **Additional Fix (`aa2bfe9`):** Disabled hidden reasoning tokens (`reasoning: { max_tokens: 0 }`, `max_tokens: 1200`) after live diagnostic caught `nvidia/nemotron-3.5-lightning:free` burning all 450 tokens on reasoning with empty `delta.content`. Added `status: 1` to `PENDING_ABOVE` projection.
+
+## Checkpoint 7 — Quality, Security & Final Documentation Hardening
+- **Status:** Completed
+- **Branch:** `feat/ai-assistant-hardening`
+- **Built:**
+  - Polished `MovementTable.tsx` to avoid duplicating the order number inside the reason cell when already present.
+  - Wrote complete `README.md`, `AI_WORKFLOW.md`, and 10–15 min `docs/VIDEO_SCRIPT.md`.
+  - Updated `docs/BUILD_STATUS.md` with full 100-point rubric audit and deployment checklist.
+- **Security & Quality Verification:** Run clean secret scan, `check:lines`, `lint`, `typecheck`, `test`, and production `build`.
+
+---
+
+## Checkpoint 8 — Production Deployment (User-Owned Free-Tier Steps)
+- Provision MongoDB Atlas M0 free cluster, run `MONGODB_URI="<atlas>" npm run seed`.
+- Deploy `main` to Vercel Hobby with env vars from `.env.example`.
+- Record 10–15 min Google Drive video (*Anyone with the link*), verify in incognito, email `hr@epigrowwglobal.com` (CC `arkalal@epigrowwglobal.com`).
+- **Built:**
+  - Strict zero-cost policy (`src/services/assistant/model-policy.ts`): permits ONLY `openrouter/free` or `:free` models with catalog pricing verification (`prompt===0 && completion===0`, fail-closed).
+  - Allowlisted tenant- & role-scoped analytics intents (`src/services/assistant/analytics-intent.ts`): `STOCKOUT_RISK`, `PENDING_ABOVE`, `LOW_STOCK`, `WAREHOUSE_STOCK`, `TOP_PRODUCTS`, `ORDER_SUMMARY`, `UNSUPPORTED` — zero arbitrary DB queries; Warehouse blocked from `PENDING_ABOVE`.
+  - Real SSE streaming client (`src/services/assistant/openrouter-stream.ts`) handling `429`, HTTP/timeout errors, malformed events, empty responses, and final `usage` chunks.
+  - Token usage logger (`src/services/assistant/usage-logger.ts`) recording real counts (or explicit `null` in fallback mode) into `aiUsageLogs`; Admin sees tenant-wide, Sales/Warehouse see own.
+  - Route Handlers: `POST /api/assistant/chat` (`text/event-stream`), `GET /api/assistant/usage`.
+  - UI: `/assistant`, `AssistantChat.tsx`, `AssistantMessageBubble.tsx`, `AssistantUsageCard.tsx` with mode badge (**Live LLM** vs **DB Fallback**), sample chips, grounded data tables, retry button, and usage history.
+- **Verification:**
+  - `npm run check:lines`: **145/145 pass** (split `AssistantMessageBubble` & `AssistantUsageCard` after initial `AssistantChat` hit 378 lines).
+  - `npm run lint` & `npm run typecheck`: **0 errors**.
+  - `MONGOMS_SYSTEM_BINARY=/opt/homebrew/bin/mongod npm run test`: **8/8 files, 30/30 tests pass**.
+  - Live SSE checks: unauth `401`, Admin SSE `200 text/event-stream` (`meta`/`delta`/`table`/`usage`/`done`), Warehouse `PENDING_ABOVE` restricted (`true`), usage logs recorded (`2`), SSR `/assistant` `200`.
+
+---
+
 ## Upcoming Checkpoints (Planned — Refer to `docs/ARCHITECTURE.md`)
-- **Checkpoint 6 (`feat/ai-assistant-hardening`):** OpenRouter free-model-only streaming AI assistant (`openrouter/free` / verified `:free`), allowlisted MongoDB analytics tools, tenant/role limits, token usage logging, deterministic DB-backed fallback on 429/outage.
-- **Checkpoint 7 (`feat/ai-assistant-hardening`):** Full QA/security/perf review, Playwright E2E suite, bundle/index audit, `README.md`, `AI_WORKFLOW.md`, timed video script.
-- **Checkpoint 8:** Free-tier production deployment (Vercel Hobby + MongoDB Atlas M0 + OpenRouter free) & final rubric audit.
+- **Checkpoint 7 (`feat/ai-assistant-hardening`):** Final QA/security/perf hardening (remove duplicate parenthetical order number in `MovementTable`, remove unused `@types/bcryptjs`), full `README.md` with architecture diagram & test credentials, `AI_WORKFLOW.md`, and 10–15 minute timed video recording script.
+- **Checkpoint 8:** Free-tier production deployment (Vercel Hobby + MongoDB Atlas M0 + OpenRouter free key) & final rubric audit.

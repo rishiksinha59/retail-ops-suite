@@ -109,14 +109,28 @@ export function MovementTable({
       header: 'Reason',
       cell: (m) => (
         <span className="text-xs text-slate-700">
-          {m.reason}
-          {m.orderNumber && (
-            <Link
-              href={`/orders/${m.orderId}`}
-              className="ml-1.5 font-mono text-[11px] text-indigo-600 hover:underline"
-            >
-              ({m.orderNumber})
-            </Link>
+          {m.orderNumber && m.reason.includes(m.orderNumber) ? (
+            <>
+              {m.reason.replace(m.orderNumber, '').trim()}{' '}
+              <Link
+                href={`/orders/${m.orderId}`}
+                className="font-mono text-[11px] font-medium text-indigo-600 hover:underline"
+              >
+                {m.orderNumber}
+              </Link>
+            </>
+          ) : (
+            <>
+              {m.reason}
+              {m.orderNumber && (
+                <Link
+                  href={`/orders/${m.orderId}`}
+                  className="ml-1.5 font-mono text-[11px] text-indigo-600 hover:underline"
+                >
+                  ({m.orderNumber})
+                </Link>
+              )}
+            </>
           )}
         </span>
       ),
