@@ -23,27 +23,26 @@ export const getAuthContext = cache(async (): Promise<AuthContext | null> => {
 
   // Re-verify active membership, role, and tenant directly from MongoDB so stale JWTs cannot escalate access.
   // Wrapped in React.cache() so SuiteLayout + page Server Components share one DB lookup per HTTP request.
-  const user = await cols.users.findOne(
-    { _id: sessionUserId, tenantId: sessionTenantId, isActive: true },
-    {
-      projection: {
-        _id: 1,
-        email: 1,
-        name: 1,
-        role: 1,
-        tenantId: 1,
-      },
-    }
-  );
-  if (!user) {
-    return null;
-  }
-
-  const company = await cols.companies.findOne(
-    { _id: user.tenantId },
-    { projection: { _id: 1, name: 1, slug: 1, currency: 1 } }
-  );
-  if (!company) {
+  // Run user + company lookups in parallel (1 RTT instead of 2) while strictly verifying membership match.
+  const [user, company] = await Promise.all([
+    cols.users.findOne(
+      { _id: sessionUserId, tenantId: sessionTenantId, isActive: true },
+      {
+        projection: {
+          _id: 1,
+          email: 1,
+          name: 1,
+          role: 1,
+          tenantId: 1,
+        },
+      }
+    ),
+    cols.companies.findOne(
+      { _id: sessionTenantId },
+      { projection: { _id: 1, name: 1, slug: 1, currency: 1 } }
+    ),
+  ]);
+  if (!user || !company || user.tenantId !== company._id) {
     return null;
   }
 

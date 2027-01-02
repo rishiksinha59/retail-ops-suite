@@ -41,19 +41,15 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           return null;
         }
 
-        const isValidPassword = await bcrypt.compare(
-          parsed.data.password,
-          user.passwordHash
-        );
-        if (!isValidPassword) {
-          return null;
-        }
-
-        const company = await cols.companies.findOne(
-          { _id: user.tenantId },
-          { projection: { _id: 1, name: 1, slug: 1, currency: 1 } }
-        );
-        if (!company) {
+        // Overlap bcrypt CPU work with the company fetch so sign-in takes 1 RTT less.
+        const [isValidPassword, company] = await Promise.all([
+          bcrypt.compare(parsed.data.password, user.passwordHash),
+          cols.companies.findOne(
+            { _id: user.tenantId },
+            { projection: { _id: 1, name: 1, slug: 1, currency: 1 } }
+          ),
+        ]);
+        if (!isValidPassword || !company) {
           return null;
         }
 

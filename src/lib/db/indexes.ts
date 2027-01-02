@@ -70,6 +70,10 @@ export async function ensureIndexes(db: Db): Promise<void> {
       { name: 'idx_order_tenant_created' }
     ),
     cols.orders.createIndex(
+      { tenantId: 1, createdAt: -1, _id: -1 },
+      { name: 'idx_order_tenant_created_id' }
+    ),
+    cols.orders.createIndex(
       { tenantId: 1, status: 1, createdAt: -1 },
       { name: 'idx_order_tenant_status_created' }
     ),
@@ -96,6 +100,10 @@ export async function ensureIndexes(db: Db): Promise<void> {
     cols.stockMovements.createIndex(
       { tenantId: 1, createdAt: -1 },
       { name: 'idx_movement_tenant_created' }
+    ),
+    cols.stockMovements.createIndex(
+      { tenantId: 1, createdAt: -1, _id: -1 },
+      { name: 'idx_movement_tenant_created_id' }
     ),
     cols.orderEvents.createIndex(
       { tenantId: 1, orderId: 1, createdAt: 1 },

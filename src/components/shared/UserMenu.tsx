@@ -33,6 +33,7 @@ export function UserMenu({ user }: { user: AuthUser }) {
   };
 
   return (
+    <>
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <button
@@ -78,5 +79,17 @@ export function UserMenu({ user }: { user: AuthUser }) {
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
+    {isPending && (
+      <div
+        role="status"
+        aria-live="polite"
+        className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/25 backdrop-blur-[2px]"
+      >
+        <div className="rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-medium text-slate-800 shadow-lg">
+          Signing out…
+        </div>
+      </div>
+    )}
+  </>
   );
 }
