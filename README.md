@@ -17,7 +17,7 @@ Built for the **Epigroww Global — Senior Full Stack Developer (Round 2)** assi
 - **Inventory App (`/inventory`, `/inventory/[id]`, `/inventory/history`):** 500 seeded SKUs (250/company), multi-warehouse stock cards displaying **Available**, **Reserved**, and **On Hand** separately, atomic stock adjustments, append-only audit ledger, and server-side search/filter/sort/pagination.
 - **Orders App (`/orders`, `/orders/new`, `/orders/customers`, `/orders/[id]`):** 50 customers and 2,200 seeded orders coherently synced with inventory reservations. Full `Draft → Submitted → Approved → Packed → Dispatched → Delivered` lifecycle plus `Rejected` and `Cancelled` flows backed by **MongoDB replica-set ACID transactions** and **idempotency keys**.
 - **AI Operations Assistant (`/assistant`):** Streaming SSE chat powered by OpenRouter free-tier models (`openrouter/free` / verified `:free` only), allowlisted MongoDB analytics intents, tenant & role limits, real per-request token usage logging, and transparent deterministic DB-backed fallback on missing key or `429` outages.
-- **Public D2C Brand Page (`/brand` — Soraia):** Statically rendered (`○ /brand`) editorial stoneware storefront with 4 bespoke photographs, GSAP ScrollTrigger craft narrative, Framer Motion choreography, `prefers-reduced-motion` support, interactive glaze swatches, and slide-over bag preview.
+- **Public D2C Brand Page (`/brand` — Soraia):** Statically rendered (`○ /brand`) editorial stoneware storefront built with React Server Components, 4 bespoke photographs, CSS `scroll-timeline` header, pinned GSAP `ScrollTrigger` cinema craft showcase, Framer Motion collection reveals, `prefers-reduced-motion` support, interactive glaze swatches, and slide-over bag preview.
 
 ---
 
@@ -54,7 +54,7 @@ Next.js 16 App Router (Server Components default, minimal Client Components)
   │
   ▼
 Auth & RBAC Layer (src/lib/auth/session.ts, src/lib/permissions/permissions.ts)
-  ├── Re-verifies active user, role, and tenant membership from MongoDB on every request
+  ├── Re-verifies active user, role, and tenant membership from MongoDB per request (deduplicated via React cache())
   └── requirePermission(ctx, permission) enforces server-side RBAC
   │
   ▼
@@ -74,18 +74,18 @@ MongoDB (Replica Set required for multi-document ACID transactions)
 
 ## Database Design & Indexes
 
-11 collections (`src/lib/db/indexes.ts`, **22 indexes** verified idempotently):
+11 collections (`src/lib/db/indexes.ts`, **25 indexes** verified idempotently on Atlas M0):
 - `companies` (`uq_company_slug`)
 - `users` (`uq_user_email`, `idx_user_tenant_role`)
 - `warehouses` (`uq_warehouse_tenant_code`)
 - `products` (`uq_product_tenant_sku`, `idx_product_tenant_category_name`, `idx_product_text_search`)
 - `customers` (`uq_customer_tenant_code`, `idx_customer_tenant_name`)
 - `inventory` (`uq_inventory_tenant_product_warehouse`, `idx_inventory_tenant_warehouse`)
-- `orders` (`uq_order_tenant_number`, `idx_order_tenant_status_created`, `idx_order_tenant_customer_created`, `idx_order_tenant_status_amount`)
-- `stockMovements` (`idx_movement_tenant_product_created`, `idx_movement_tenant_order`, `idx_movement_tenant_created`)
+- `orders` (`uq_order_tenant_number`, `idx_order_tenant_created`, `idx_order_tenant_status_created`, `idx_order_tenant_customer_created`, `idx_order_tenant_status_amount`)
+- `stockMovements` (`idx_movement_tenant_product_created`, `idx_movement_tenant_order`, `idx_movement_tenant_warehouse_created`, `idx_movement_tenant_created`)
 - `orderEvents` (`idx_order_event_tenant_order_created`)
 - `idempotencyKeys` (`uq_idempotency_tenant_key`, `ttl_idempotency_expires`)
-- `aiUsageLogs` (`idx_ai_usage_tenant_user_created`)
+- `aiUsageLogs` (`idx_ai_usage_tenant_created`, `idx_ai_usage_tenant_user_created`)
 
 ### Core Stock Rules, Concurrency & Idempotency
 - **Invariant:** `onHand >= 0`, `reserved >= 0`, `reserved <= onHand`, `available = onHand - reserved`.
@@ -191,7 +191,7 @@ To deploy your own instance:
 
 ## Known Gaps & Intentional Scope Decisions
 
-- **GitHub Pull Requests tab:** Development was split across 5 meaningful feature branches merged into `main` with `--no-ff` merge commits (plus `fix/audit-polish`), and all GitHub Actions CI runs are green on `main`, but the GitHub Pull Requests UI tab currently shows `0` PRs because merges were pushed locally without opening PR objects via `gh`.
+- **GitHub Pull Requests tab:** Development was split across 5 meaningful feature branches merged into `main` with `--no-ff` merge commits (plus `fix/audit-polish`, `fix/brand-rsc-layout`, and `perf/db-and-gsap-showcase`), and all GitHub Actions CI runs are green on `main`, but the GitHub Pull Requests UI tab currently shows `0` PRs because merges were pushed locally without opening PR objects via `gh`.
 - **`/brand` (Soraia) bag & email dispatch:** Intentionally client-side showcase interactions with zero DB dependency so `/brand` stays statically prerendered (`○ /brand`), matching the assignment's landing-page scope.
 - **Playwright E2E:** Verified thoroughly with Vitest replica-set integration/concurrency suites, live `fetch` API suites, and live SSR checks; Chrome remote debugging was unavailable in this environment (`DevToolsActivePort` not enabled).
 - **Customer management:** Supports listing and creating customers (capped at `limit(200)`); edit/delete customer UI was kept out of scope to stay focused on the core Orders ↔ Inventory engine.
