@@ -11,6 +11,7 @@ export function formatDateTime(date: Date | string): string {
   return new Intl.DateTimeFormat('en-IN', {
     dateStyle: 'medium',
     timeStyle: 'short',
+    timeZone: 'Asia/Kolkata',
   }).format(parsed);
 }
 
